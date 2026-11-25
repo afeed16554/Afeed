@@ -184,7 +184,28 @@
                             <span id="btnText">Listen to Waves</span>
                         </button>
 
-                        <div class="pt-2">
+                        <!-- Audio Mode Toggle: Mono vs Stereo -->
+                        <div class="mt-1">
+                            <div class="flex justify-between mb-1">
+                                <label class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Output Mode</label>
+                            </div>
+                            <div class="flex bg-indigo-100/50 dark:bg-indigo-950/50 p-1 rounded-lg border border-indigo-200/50 dark:border-indigo-800/30">
+                                <button id="modeDigital" class="flex-1 py-1.5 text-xs font-bold rounded-md bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400 transition-all">Digital Mix</button>
+                                <button id="modeStereo" class="flex-1 py-1.5 text-xs font-bold rounded-md text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-all">True Stereo</button>
+                            </div>
+                            
+                            <!-- Stereo Warning Banner -->
+                            <div id="stereoWarning" class="hidden mt-3 p-2.5 bg-amber-100/50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-xl">
+                                <div class="flex gap-2 items-start">
+                                    <i data-lucide="triangle-alert" class="w-4 h-4 text-amber-600 dark:text-amber-500 shrink-0 mt-0.5"></i>
+                                    <p class="text-[10px] text-amber-800 dark:text-amber-400/90 leading-relaxed font-medium">
+                                        <strong>Requires dual speakers/headphones.</strong> If your device is mono, you won't hear the beat. Use headphones, grab 2 different phones side-by-side, or switch back to Digital Mix!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-indigo-100/50 dark:border-indigo-800/30 mt-1">
                             <div class="flex justify-between mb-1"><label class="text-xs font-bold text-slate-500 dark:text-slate-400">Master Volume</label><span id="volDisplay" class="text-indigo-600 dark:text-indigo-400 font-bold text-xs font-mono">15%</span></div>
                             <div class="slider-wrapper"><input type="range" id="masterVolume" class="afeed-slider slider-purple" min="0" max="0.5" step="0.01" value="0.15"></div>
                         </div>
@@ -209,7 +230,7 @@
                     <div class="flex flex-col gap-4 bg-white dark:bg-slate-900/50 p-4 rounded-2xl border border-orange-100 dark:border-slate-800 relative z-10">
                         <h2 class="text-[10px] font-bold uppercase tracking-widest text-cyan-500 mb-1 flex items-center gap-2">
                             <div class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_cyan]"></div>
-                            Wave 1 Oscillator
+                            Wave 1 (Left Channel)
                         </h2>
                         
                         <div class="flex flex-col gap-1">
@@ -250,7 +271,7 @@
                     <div class="flex flex-col gap-4 bg-white dark:bg-slate-900/50 p-4 rounded-2xl border border-orange-100 dark:border-slate-800 relative z-10">
                         <h2 class="text-[10px] font-bold uppercase tracking-widest text-pink-500 mb-1 flex items-center gap-2">
                             <div class="w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_pink]"></div>
-                            Wave 2 Oscillator
+                            Wave 2 (Right Channel)
                         </h2>
                         
                         <div class="flex flex-col gap-1">
@@ -356,14 +377,13 @@
                 </h3>
 
                 <div class="flex-1 bg-amber-50/50 dark:bg-yellow-900/10 p-5 md:p-6 rounded-2xl border border-amber-200/60 dark:border-yellow-800/30 shadow-inner flex flex-col justify-center gap-4">
-                    <h4 class="text-sm font-bold text-amber-700 dark:text-yellow-400">Why do we hear a "beat" above 10 Hz?</h4>
-                    <p class="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                        Many textbooks state humans only hear beats when the frequency difference (Δf) is less than 10 Hz to 15 Hz. <strong>This is an oversimplification!</strong> This limit only applies to our brain's ability to count distinct, separate pulses (the "wah-wah" sound).
+                    <h4 class="text-sm font-bold text-amber-700 dark:text-yellow-400">Digital vs Binaural Superposition</h4>
+                    <p class="text-[11px] md:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        In <strong>Digital Mix</strong> mode, your device's audio chip combines the waves ($f_1 + f_2$) mathematically before sending them to the speaker. The pulsing beat actually exists in the air pressure hitting your ear.
                     </p>
-                    <ul class="text-[11px] md:text-xs text-slate-500 dark:text-slate-400 leading-relaxed list-disc pl-4 space-y-2 font-medium">
-                        <li><strong class="text-amber-600 dark:text-yellow-500">15 Hz to 50 Hz (Roughness):</strong> The pulses happen too fast to count. Your brain interprets this rapid fluttering as a harsh, buzzing, or "rough" sound texture.</li>
-                        <li><strong class="text-purple-600 dark:text-purple-400">Above 50 Hz (Tartini Tones):</strong> The physical sound waves continue to interfere. The non-linear mechanical properties of your inner ear distort the sound, generating a continuous phantom pitch equal to $f_1 - f_2$. You hear a completely new musical note!</li>
-                    </ul>
+                    <p class="text-[11px] md:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        In <strong>True Stereo</strong> mode (Binaural), Wave 1 goes to your Left ear and Wave 2 goes to your Right ear. The physical sound waves never touch in the air! The "beat" you hear is a <em>neurological illusion</em> created inside your brainstem (Superior Olivary Complex) as it tries to sync the mismatch.
+                    </p>
                 </div>
             </div>
 
@@ -423,7 +443,8 @@
         lockV: true,
         w1: { f: 440, v: 343, l: 343/440 },
         w2: { f: 444, v: 343, l: 343/444 },
-        volume: 0.15
+        volume: 0.15,
+        audioMode: 'digital' // 'digital' or 'stereo'
     };
 
     const els = {
@@ -434,6 +455,9 @@
         psychoText: document.getElementById('psychoText'),
         volSlider: document.getElementById('masterVolume'),
         volDisplay: document.getElementById('volDisplay'),
+        modeDigital: document.getElementById('modeDigital'),
+        modeStereo: document.getElementById('modeStereo'),
+        stereoWarning: document.getElementById('stereoWarning'),
         w1: {
             f_num: document.getElementById('w1_f_num'), f_slide: document.getElementById('w1_f_slide'),
             v_num: document.getElementById('w1_v_num'), v_slide: document.getElementById('w1_v_slide'),
@@ -519,6 +543,40 @@
         if (gainNode) gainNode.gain.setTargetAtTime(state.volume, audioCtx.currentTime, 0.05);
     });
 
+    // Output Mode Toggles
+    function setOutputMode(mode) {
+        // Fallback if browser doesn't support StereoPannerNode at all
+        if (mode === 'stereo' && window.AudioContext && !AudioContext.prototype.createStereoPanner) {
+            console.warn("StereoPannerNode not supported in this browser. Defaulting to Digital Mix.");
+            mode = 'digital'; 
+        }
+
+        state.audioMode = mode;
+        
+        if (mode === 'digital') {
+            els.modeDigital.classList.add('bg-white', 'dark:bg-slate-800', 'shadow-sm', 'text-indigo-600', 'dark:text-indigo-400');
+            els.modeDigital.classList.remove('text-slate-500', 'hover:text-slate-700', 'dark:text-slate-400', 'dark:hover:text-slate-200');
+            
+            els.modeStereo.classList.remove('bg-white', 'dark:bg-slate-800', 'shadow-sm', 'text-indigo-600', 'dark:text-indigo-400');
+            els.modeStereo.classList.add('text-slate-500', 'hover:text-slate-700', 'dark:text-slate-400', 'dark:hover:text-slate-200');
+            
+            els.stereoWarning.classList.add('hidden');
+        } else {
+            els.modeStereo.classList.add('bg-white', 'dark:bg-slate-800', 'shadow-sm', 'text-indigo-600', 'dark:text-indigo-400');
+            els.modeStereo.classList.remove('text-slate-500', 'hover:text-slate-700', 'dark:text-slate-400', 'dark:hover:text-slate-200');
+            
+            els.modeDigital.classList.remove('bg-white', 'dark:bg-slate-800', 'shadow-sm', 'text-indigo-600', 'dark:text-indigo-400');
+            els.modeDigital.classList.add('text-slate-500', 'hover:text-slate-700', 'dark:text-slate-400', 'dark:hover:text-slate-200');
+            
+            els.stereoWarning.classList.remove('hidden');
+        }
+        
+        applyAudioRouting();
+    }
+
+    els.modeDigital.addEventListener('click', () => setOutputMode('digital'));
+    els.modeStereo.addEventListener('click', () => setOutputMode('stereo'));
+
     window.loadPreset = function(f1, f2) {
         setLockUI(false); 
         updateF('w1', f1);
@@ -568,6 +626,7 @@
 
     // --- AUDIO SYSTEM ---
     let audioCtx, osc1, osc2, gainNode;
+    let panNodeLeft, panNodeRight;
     let isPlaying = false;
 
     const btn = document.getElementById('toggleSoundBtn');
@@ -575,20 +634,58 @@
     const stopIcon = document.getElementById('stopIcon');
     const btnText = document.getElementById('btnText');
 
+    function applyAudioRouting() {
+        if (!isPlaying || !audioCtx) return;
+        
+        // Clean disconnect
+        osc1.disconnect();
+        osc2.disconnect();
+        if (panNodeLeft) panNodeLeft.disconnect();
+        if (panNodeRight) panNodeRight.disconnect();
+
+        if (state.audioMode === 'stereo' && audioCtx.createStereoPanner) {
+            // Stereo routing
+            if (!panNodeLeft) {
+                panNodeLeft = audioCtx.createStereoPanner();
+                panNodeLeft.pan.value = -1; // Hard Left
+            }
+            if (!panNodeRight) {
+                panNodeRight = audioCtx.createStereoPanner();
+                panNodeRight.pan.value = 1; // Hard Right
+            }
+            
+            osc1.connect(panNodeLeft);
+            panNodeLeft.connect(gainNode);
+            
+            osc2.connect(panNodeRight);
+            panNodeRight.connect(gainNode);
+        } else {
+            // Digital routing (both to center)
+            osc1.connect(gainNode);
+            osc2.connect(gainNode);
+        }
+    }
+
     btn.addEventListener('click', () => {
         if (!isPlaying) {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             if (audioCtx.state === 'suspended') audioCtx.resume();
+            
             osc1 = audioCtx.createOscillator();
             osc2 = audioCtx.createOscillator();
             gainNode = audioCtx.createGain();
+            
             osc1.type = "sine"; osc2.type = "sine";
             osc1.frequency.value = state.w1.f; osc2.frequency.value = state.w2.f;
             gainNode.gain.value = state.volume;
-            osc1.connect(gainNode); osc2.connect(gainNode);
+            
             gainNode.connect(audioCtx.destination);
+            
+            isPlaying = true; // Set early for applyAudioRouting to work
+            applyAudioRouting();
+            
             osc1.start(); osc2.start();
-            isPlaying = true;
+            
             btnText.textContent = "Stop Audio";
             playIcon.classList.add('hidden'); stopIcon.classList.remove('hidden');
             btn.classList.replace('bg-indigo-600', 'bg-rose-600');
@@ -597,6 +694,7 @@
         } else {
             if (osc1) osc1.stop(); if (osc2) osc2.stop();
             isPlaying = false;
+            
             btnText.textContent = "Listen to Waves";
             stopIcon.classList.add('hidden'); playIcon.classList.remove('hidden');
             btn.classList.replace('bg-rose-600', 'bg-indigo-600');
