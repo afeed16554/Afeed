@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Intelligence Engine — Experiment 001</title>
+<style>
+:root{--ink:#172033;--muted:#5b6578;--line:#dce2eb;--paper:#fff;--wash:#f4f7fb;--blue:#2457a7;--green:#18794e;--amber:#8a5a00}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.62 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:36px auto;padding:0 24px 64px}
+.cover{background:linear-gradient(135deg,#102444,#2457a7);color:white;border-radius:20px;padding:52px 48px;margin-bottom:24px}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700;opacity:.8}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.08;margin:14px 0}
+.cover p{font-size:18px;max-width:720px;color:#e5edfb}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}.pill{border:1px solid #ffffff55;border-radius:999px;padding:6px 12px;font-size:13px}
+section,.notice{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:28px 32px;margin:18px 0}
+h2{font-size:25px;line-height:1.25;margin:0 0 16px}h3{font-size:18px;margin:24px 0 8px}
+p{margin:10px 0}ul,ol{padding-left:24px}li{margin:6px 0}
+.muted,small{color:var(--muted)}.callout{border-left:4px solid var(--blue);background:#eef4ff;padding:14px 18px;border-radius:0 10px 10px 0;margin:18px 0}
+.warning{border-left-color:#b7791f;background:#fff7e6}.success{border-left-color:var(--green);background:#eefaf3}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#f0f3f8}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}pre{background:#111827;color:#e5edf7;padding:18px;border-radius:12px;overflow:auto;font-size:13px;line-height:1.5}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi div{background:#f4f7fb;border:1px solid var(--line);border-radius:12px;padding:16px}.kpi strong{display:block;font-size:22px}
+.flow{display:grid;gap:8px;max-width:680px;margin:18px auto}.node{padding:13px 16px;border:1px solid #cbd5e1;background:#f7f9fc;border-radius:10px;text-align:center}.arrow{text-align:center;color:#68758a}
+.formula{background:#f7f9fc;border:1px solid var(--line);padding:14px;border-radius:10px;text-align:center;font-family:Georgia,serif;font-size:18px;overflow-wrap:anywhere}
+footer{color:var(--muted);text-align:center;font-size:13px;padding:20px}
+@media(max-width:640px){main{margin:14px auto;padding:0 12px 36px}.cover{padding:34px 24px}section{padding:22px 18px}.kpi{grid-template-columns:1fr}table{font-size:12px}th,td{padding:7px}}
+@media print{body{background:white}main{max-width:none;margin:0;padding:0}.cover,section,.notice{break-inside:avoid;box-shadow:none}.cover{border-radius:0}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="cover">
+<div class="eyebrow">Research and engineering design · Draft 0.1</div>
+<h1>Exam Intelligence Engine</h1>
+<p>Experiment 001: Biology × Bangladesh Medical Admission</p>
+<p>A testable framework for extracting examinable knowledge from NCTB textbooks, learning historical examination patterns, and evaluating whether those patterns can predict future examination coverage.</p>
+<div class="meta"><span class="pill">Full-subject pilot</span><span class="pill">PDF-first data pipeline</span><span class="pill">Chronological backtesting</span><span class="pill">Hypotheses, not claims</span></div>
+</header>
+
+<section>
+<h2>Executive summary</h2>
+<p>The proposed Exam Intelligence Engine is a data-driven examination analysis system. It is intended to identify high-priority <strong>knowledge units</strong> in the Biology syllabus by combining textbook evidence with patterns found in historical Bangladesh medical admission questions.</p>
+<p>The first experiment will cover the complete Biology subject. It will not attempt to guess exact future question wording. Instead, it will estimate which textbook-grounded concepts and facts are more likely to be assessed, then test those estimates against examination papers that were completely withheld during prediction.</p>
+<div class="callout"><strong>Central research question:</strong> Can a model trained only on information available before an examination identify a compact, diverse set of Biology knowledge units that covers more of the unseen examination than simple historical-frequency and human-selection baselines?</div>
+<p>This document records the first proposed design. No dataset has yet been audited, no model has been trained, and no performance result in this document should be interpreted as measured evidence.</p>
+</section>
+
+<section>
+<h2>1. Thesis and hypotheses</h2>
+<p><strong>Core thesis:</strong> Historical medical admission examinations may contain recurring patterns in topic selection, knowledge-unit selection, question construction, and distractor design. A computational system may learn some of these patterns and use them to rank future examinable knowledge.</p>
+<table><tr><th>ID</th><th>Hypothesis</th><th>Evidence to measure</th></tr>
+<tr><td>H1</td><td>Some textbook knowledge units recur more often than others.</td><td>Concept and unit recurrence over time.</td></tr>
+<tr><td>H2</td><td>Historical patterns help predict future topic selection.</td><td>Out-of-time topic prediction performance.</td></tr>
+<tr><td>H3</td><td>Combining textbook signals with question history improves coverage.</td><td>Incremental improvement over frequency-only baselines.</td></tr>
+<tr><td>H4</td><td>The proposed model can outperform a human or simple-rule baseline at the same revision budget.</td><td>Paired, year-by-year coverage comparisons.</td></tr></table>
+<div class="callout warning"><strong>Falsifiability:</strong> These hypotheses may fail. If the full model does not consistently outperform simple baselines on unseen years, its additional complexity is not justified.</div>
+</section>
+
+<section>
+<h2>2. Experimental scope and boundaries</h2>
+<table><tr><th>Dimension</th><th>Initial decision</th></tr>
+<tr><td>Subject</td><td>Biology, complete syllabus</td></tr>
+<tr><td>Examination</td><td>Bangladesh medical admission</td></tr>
+<tr><td>Source material</td><td>NCTB Biology textbooks and historical medical admission question papers in PDF form</td></tr>
+<tr><td>Prediction unit</td><td>Textbook-grounded knowledge unit, not exact sentence or exact question</td></tr>
+<tr><td>Primary output</td><td>Ranked revision set with evidence, source references, and calibrated probability estimates where data supports calibration</td></tr>
+<tr><td>Validation</td><td>Chronological rolling-window backtesting</td></tr>
+<tr><td>Initial implementation</td><td>Python pipeline, local database, reproducible scripts</td></tr></table>
+<p>Physics, Chemistry, English, and other admission subjects are excluded from this first experiment to keep the scope controlled.</p>
+</section>
+
+<section>
+<h2>3. Proposed system architecture</h2>
+<div class="flow">
+<div class="node"><strong>Source layer</strong><br><small>NCTB textbooks · historical question papers · syllabus and edition metadata</small></div><div class="arrow">↓</div>
+<div class="node"><strong>Document processing</strong><br><small>PDF extraction · OCR · Bengali normalisation · table and diagram handling</small></div><div class="arrow">↓</div>
+<div class="node"><strong>Knowledge extraction</strong><br><small>Chapters → topics → concepts → knowledge units → source locations</small></div><div class="arrow">↓</div>
+<div class="node"><strong>Examination profiler</strong><br><small>Question mapping · recurrence · question styles · topic trends</small></div><div class="arrow">↓</div>
+<div class="node"><strong>Prediction engine</strong><br><small>Feature engineering · scoring · ranking · uncertainty and calibration</small></div><div class="arrow">↓</div>
+<div class="node"><strong>Independent validation</strong><br><small>Rolling backtests · baseline comparisons · ablation tests · error analysis</small></div><div class="arrow">↓</div>
+<div class="node"><strong>Student-facing output</strong><br><small>Ranked revision list · evidence · mock questions · adaptive error retakes</small></div>
+</div>
+</section>
+
+<section>
+<h2>4. Data acquisition and preparation</h2>
+<h3>4.1 Textbook corpus</h3>
+<p>Collect the relevant NCTB Biology textbooks and syllabus documents. Keep editions separate and record their publication year, class/paper, chapter structure, page numbers, and validity for each examination year.</p>
+<ul><li>Original Bengali text and normalised searchable text.</li><li>Chapter, section, page, table, figure, and caption references.</li><li>Edition and syllabus status.</li><li>OCR confidence and extraction provenance.</li><li>Corrections made by a human reviewer.</li></ul>
+<h3>4.2 Historical question corpus</h3>
+<p>Each question should become a structured record. Preserve the original scan or PDF page alongside extracted text. Record the exam year, source, question identifier, options, answer-key source, and verification status.</p>
+<pre>{
+  "question_id": "MED_2024_BIO_001",
+  "exam_year": 2024,
+  "subject": "Biology",
+  "chapter": "Cell Biology",
+  "question_text": "Example question text",
+  "options": {
+    "A": "Option A",
+    "B": "Option B",
+    "C": "Option C",
+    "D": "Option D"
+  },
+  "correct_answer": "B",
+  "knowledge_units": ["BIO_CELL_001"],
+  "question_type": "conceptual",
+  "difficulty": null,
+  "source_page": 3,
+  "verified": false
+}</pre>
+<p>The example is a schema illustration, not a real question. The answer key must be independently checked; disputed answers should be flagged rather than silently accepted.</p>
+<h3>4.3 Suggested processing tools</h3>
+<table><tr><th>Task</th><th>Candidate tool</th><th>Notes</th></tr>
+<tr><td>PDF text extraction</td><td>PyMuPDF</td><td>Use for selectable-text PDFs.</td></tr>
+<tr><td>OCR</td><td>PaddleOCR or Tesseract</td><td>Benchmark on actual Bengali scans before choosing.</td></tr>
+<tr><td>Data cleaning</td><td>Python, regex, Pandas</td><td>Normalise Unicode and spacing without losing original text.</td></tr>
+<tr><td>Embeddings</td><td>Sentence Transformers</td><td>Evaluate Bengali and mixed-language retrieval quality.</td></tr>
+<tr><td>Semantic extraction</td><td>Gemini API or another LLM</td><td>Use for classification and mapping, not as an unverified source of facts.</td></tr>
+<tr><td>Storage</td><td>SQLite</td><td>Sufficient for the initial local prototype.</td></tr></table>
+<div class="callout warning"><strong>Data quality rule:</strong> Never merge editions blindly. A fact removed from the applicable syllabus must not gain priority merely because it appeared in older papers. Keep raw files immutable and store corrections as traceable records.</div>
+</section>
+
+<section>
+<h2>5. Knowledge-unit extraction</h2>
+<p>The model should not treat each textbook sentence as an independent prediction target. It should build a hierarchy and identify the smallest useful, independently testable knowledge units.</p>
+<div class="flow">
+<div class="node">Subject: Biology</div><div class="arrow">↓</div><div class="node">Chapter: Cell Biology</div><div class="arrow">↓</div><div class="node">Topic: Cell organelles</div><div class="arrow">↓</div><div class="node">Concept: Mitochondrial structure and function</div><div class="arrow">↓</div><div class="node">Knowledge units: cristae · matrix · ATP synthesis · mitochondrial DNA · ribosomes</div>
+</div>
+<p>Initial unit categories:</p>
+<ol><li>Definitions and terminology.</li><li>Functions and biological processes.</li><li>Structural characteristics.</li><li>Exceptions and special cases.</li><li>Numerical facts and classifications.</li><li>Comparisons and distinctions.</li><li>Sequences and stages.</li><li>Diagrams and labelled structures.</li><li>Scientific names and taxonomic classifications.</li><li>Cause-and-effect relationships.</li></ol>
+<p>Classification should be multi-label. A unit can be both an exception and a structural characteristic, for example.</p>
+<h3>Required unit fields</h3>
+<table><tr><th>Field</th><th>Purpose</th></tr>
+<tr><td>unit_id</td><td>Stable identifier</td></tr><tr><td>chapter_id / concept_id</td><td>Hierarchy and grouping</td></tr><tr><td>content</td><td>Textbook-grounded statement</td></tr><tr><td>source_page / source_span</td><td>Traceability to evidence</td></tr><tr><td>unit_type</td><td>Multi-label category</td></tr><tr><td>exam_history</td><td>Verified historical mappings</td></tr><tr><td>edition_status</td><td>Applicable syllabus status</td></tr><tr><td>verification_status</td><td>Extracted, verified, or rejected</td></tr></table>
+<p>Every unit must retain its original source evidence. AI-generated content cannot be marked as official textbook content without verification.</p>
+</section>
+
+<section>
+<h2>6. Examination profiler</h2>
+<p>The profiler analyses the historical papers independently from the final ranking model. Its job is to describe examination behaviour using information available at each historical prediction date.</p>
+<table><tr><th>Signal</th><th>Analysis</th></tr>
+<tr><td>Chapter frequency</td><td>How much of the paper is associated with each chapter.</td></tr>
+<tr><td>Concept recurrence</td><td>How often a concept is assessed, including through differently worded questions.</td></tr>
+<tr><td>Question format</td><td>Direct recall, conceptual, comparative, application, sequence, etc.</td></tr>
+<tr><td>Difficulty</td><td>Estimated difficulty, only where reliable response data or defensible expert labels exist.</td></tr>
+<tr><td>Knowledge-unit category</td><td>Whether definitions, exceptions, functions, comparisons, and other unit types are tested.</td></tr>
+<tr><td>Distractor characteristics</td><td>Similarity, reversal, category confusion, and other recurring distractor patterns.</td></tr>
+<tr><td>Topic transitions</td><td>Changes in chapter and topic representation over time.</td></tr></table>
+<p>Question-to-textbook mapping should use retrieval plus semantic verification: retrieve candidate units, compare the question with those units, allow multiple-unit mappings, and send ambiguous cases to human review.</p>
+<div class="callout">Three differently worded questions about mitochondrial structure should count as repeated testing of a concept, not merely as three repeated strings.</div>
+</section>
+
+<section>
+<h2>7. Initial prediction scoring methodology</h2>
+<p>Begin with an interpretable weighted model. The following weights are starting hypotheses for experimentation, not validated coefficients.</p>
+<table><tr><th>Feature</th><th>Symbol</th><th>Initial weight</th></tr>
+<tr><td>Historical recurrence</td><td>R</td><td>25%</td></tr>
+<tr><td>Chapter importance</td><td>C</td><td>15%</td></tr>
+<tr><td>Conceptual connectivity</td><td>G</td><td>15%</td></tr>
+<tr><td>Historical topic trend</td><td>T</td><td>15%</td></tr>
+<tr><td>Textbook emphasis</td><td>B</td><td>15%</td></tr>
+<tr><td>Question-style compatibility</td><td>Q</td><td>15%</td></tr></table>
+<div class="formula">Sᵢ = 0.25Rᵢ + 0.15Cᵢ + 0.15Gᵢ + 0.15Tᵢ + 0.15Bᵢ + 0.15Qᵢ</div>
+<p>All component features should be scaled to a common range using training data only. The exact definitions of the features must be documented before testing.</p>
+<h3>Feature definitions and cautions</h3>
+<ul><li><strong>R — recurrence:</strong> frequency of verified unit or concept assessment. Start with equal year weights; test temporal decay as a separate variant.</li>
+<li><strong>C — chapter importance:</strong> historical chapter representation. Avoid double-counting chapter and unit frequency.</li>
+<li><strong>G — conceptual connectivity:</strong> relationships in a knowledge graph, computed only from information available in the training period.</li>
+<li><strong>T — topic trend:</strong> time-dependent change in topic representation. “Overdue” status alone is not evidence that a topic is due.</li>
+<li><strong>B — textbook emphasis:</strong> explicit emphasis, tables, definitions, diagrams, exceptions, and other pre-defined signals. The rubric must be fixed before evaluation.</li>
+<li><strong>Q — question-style compatibility:</strong> how well a unit fits question types observed in the training period.</li></ul>
+<p>A score is a ranking value, not a probability. Probability estimates require a separate model and out-of-sample calibration, such as logistic regression or isotonic regression, when sufficient labelled data exists.</p>
+<div class="callout warning"><strong>Do not confuse outcomes:</strong> probability a unit is tested, probability a question is answerable from a selected set, and probability a student answers correctly are different quantities.</div>
+</section>
+
+<section>
+<h2>8. Selecting the revision set</h2>
+<p>Do not simply select the top K scores. That may cause one large or frequently tested chapter to dominate the list. Select a diverse set that maximises expected coverage under a fixed revision budget.</p>
+<div class="formula">Maximise ExpectedCoverage(X), subject to |X| ≤ K</div>
+<p>Test K = 500, 600, and 800 as candidate budgets. Add chapter-diversity constraints and account for overlap: a single question must not be counted multiple times just because it maps to several selected units.</p>
+<p>The final selection algorithm can be a constrained maximum-coverage or greedy optimisation procedure. Compare it with plain top-K ranking to establish whether diversity constraints help.</p>
+</section>
+
+<section>
+<h2>9. Leakage-free rolling-window backtesting</h2>
+<p>Because the data is chronological, a random train/test split is unsuitable. The experiment must simulate the information available before each target examination.</p>
+<h3>Illustrative rolling windows</h3>
+<table><tr><th>Run</th><th>Training years</th><th>Held-out test year</th></tr>
+<tr><td>A</td><td>2012–2021</td><td>2022</td></tr>
+<tr><td>B</td><td>2013–2022</td><td>2023</td></tr>
+<tr><td>C</td><td>2014–2023</td><td>2024</td></tr>
+<tr><td>D</td><td>2015–2024</td><td>2025</td></tr></table>
+<p>These windows are illustrative. Final windows depend on the years for which complete, verified papers and compatible syllabus information exist.</p>
+<h3>Procedure for each test year</h3>
+<ol><li>Lock the target-year paper and its answer key away from the training process.</li><li>Build the training dataset using only earlier information.</li><li>Extract and score knowledge units using the training snapshot.</li><li>Generate and timestamp the ranked set and configuration.</li><li>Freeze the prediction artefacts.</li><li>Reveal the target paper to independent evaluators.</li><li>Map target questions to knowledge units using the pre-defined rubric.</li><li>Calculate metrics and record errors.</li><li>Advance the window by one year and repeat.</li></ol>
+<h3>Leakage prevention checklist</h3>
+<ul><li>No target-year questions or answer keys in training.</li><li>No future question frequencies in feature engineering or normalisation.</li><li>No tuning weights on the final holdout years.</li><li>No future paper used to decide which textbook passages are important.</li><li>No post-test edits to frozen predictions.</li><li>Deduplicate repeated scans and alternate copies across splits.</li><li>Use edition and syllabus snapshots appropriate to the prediction date.</li><li>Keep the mapping rubric fixed before evaluating held-out papers.</li></ul>
+<div class="callout warning">A particularly subtle leakage risk is using a modern textbook edition to construct a historical prediction when that edition or its content was not available at the time. Preserve version-aware textbook snapshots wherever possible.</div>
+</section>
+
+<section>
+<h2>10. Evaluation metrics</h2>
+<h3>10.1 Primary metric: exam coverage</h3>
+<div class="formula">Coverage(K) = (marks covered by selected units ÷ total examination marks) × 100</div>
+<p>For example, if a hypothetical 30-mark Biology section contains 24 marks of questions answerable using the selected knowledge units, coverage is 80%. This is an illustration, not a result.</p>
+<p>Define “covered” before evaluation. A question should not count as fully covered merely because it mentions the same chapter. Use a written rubric for direct, sufficient conceptual, partial, and unrelated coverage. Report strict and broader coverage separately if appropriate.</p>
+<h3>10.2 Additional metrics</h3>
+<table><tr><th>Metric</th><th>What it tells us</th></tr>
+<tr><td>Precision</td><td>Proportion of selected units that were actually assessed, under the mapping rules.</td></tr>
+<tr><td>Recall</td><td>Proportion of assessed units that the selection identified.</td></tr>
+<tr><td>Precision@K / Recall@K</td><td>Ranking performance at a fixed revision budget.</td></tr>
+<tr><td>MAP</td><td>Quality of ranking across relevant units.</td></tr>
+<tr><td>NDCG@K</td><td>Rewards placing more important/relevant units higher in the ranking.</td></tr>
+<tr><td>Brier score</td><td>Calibration of predicted probabilities; lower is better.</td></tr>
+</table>
+<p>Use marks-weighted coverage as the primary practical metric, and report question-count coverage as a secondary metric. Because questions can map to multiple units, define the unit-level relevance rules carefully.</p>
+<div class="formula">Brier Score = (1/N) × Σ (pᵢ − oᵢ)²</div>
+<p>Here pᵢ is the predicted probability and oᵢ is the observed binary outcome.</p>
+</section>
+
+<section>
+<h2>11. Baselines and ablation study</h2>
+<p>The full model must beat simple alternatives, not merely produce plausible-looking rankings.</p>
+<table><tr><th>Model</th><th>Features</th></tr>
+<tr><td>M0</td><td>Random selection, with repeated random seeds.</td></tr>
+<tr><td>M1</td><td>Historical recurrence only.</td></tr>
+<tr><td>M2</td><td>Recurrence + chapter importance.</td></tr>
+<tr><td>M3</td><td>M2 + textbook emphasis.</td></tr>
+<tr><td>M4</td><td>M3 + conceptual connectivity.</td></tr>
+<tr><td>M5</td><td>Full model: all proposed features.</td></tr>
+<tr><td>Human baseline</td><td>Teacher-selected knowledge units under the same budget and with no access to model output.</td></tr></table>
+<p>Compare each model at the same K and on the same held-out years. Report per-year results, mean results, variation, and paired differences. Do not rely on one unusually favourable year.</p>
+<div class="callout warning">Illustrative-only example: if the full model reaches 72% coverage while frequency-only reaches 70%, the extra complexity may not be worth it. The actual decision should account for uncertainty and consistency across years.</div>
+</section>
+
+<section>
+<h2>12. Development phases and deliverables</h2>
+<ol>
+<li><strong>Dataset construction:</strong> collect and catalogue textbooks and papers; record editions and years; extract questions; verify answer keys. <em>Deliverable:</em> clean, searchable dataset.</li>
+<li><strong>Knowledge extraction:</strong> parse chapters, generate knowledge units, deduplicate, link concepts, and verify source references. <em>Deliverable:</em> Biology Knowledge Base.</li>
+<li><strong>Examination profiler:</strong> map questions, calculate recurrence, classify styles, and analyse topic trends. <em>Deliverable:</em> Examination Behaviour Dataset.</li>
+<li><strong>Prediction engine:</strong> implement features, scoring, ranking, diversity constraints, and versioned reports. <em>Deliverable:</em> initial prediction engine.</li>
+<li><strong>Backtesting:</strong> run rolling windows, baselines, ablations, calibration, and failure analysis. <em>Deliverable:</em> empirical research report.</li>
+<li><strong>Student-facing prototype:</strong> produce revision sheets, medical-style practice questions, error tracking, and adaptive retests. <em>Deliverable:</em> functional Biology prototype.</li>
+</ol>
+</section>
+
+<section>
+<h2>13. Proposed technology stack and repository</h2>
+<table><tr><th>Layer</th><th>Suggested technology</th></tr>
+<tr><td>Language</td><td>Python 3.11</td></tr><tr><td>PDF processing</td><td>PyMuPDF</td></tr><tr><td>OCR</td><td>PaddleOCR / Tesseract, selected after benchmarking</td></tr><tr><td>Data processing</td><td>Pandas</td></tr><tr><td>Database</td><td>SQLite</td></tr><tr><td>Embeddings</td><td>Sentence Transformers</td></tr><tr><td>LLM extraction</td><td>Gemini API, with schema validation and human review</td></tr><tr><td>Machine learning</td><td>Scikit-learn</td></tr><tr><td>Knowledge graph</td><td>NetworkX</td></tr><tr><td>Visualisation</td><td>Plotly</td></tr><tr><td>Development</td><td>Google Colab and GitHub</td></tr></table>
+<pre>exam-intelligence-engine/
+├── data/
+│   ├── textbooks/
+│   ├── question_papers/
+│   └── processed/
+├── database/
+│   └── biology.db
+├── ingestion/
+│   ├── pdf_reader.py
+│   ├── ocr.py
+│   └── normalizer.py
+├── extraction/
+│   ├── chapter_parser.py
+│   ├── knowledge_units.py
+│   └── concept_mapper.py
+├── profiler/
+│   ├── question_classifier.py
+│   ├── recurrence.py
+│   └── topic_analysis.py
+├── prediction/
+│   ├── features.py
+│   ├── scoring.py
+│   ├── ranking.py
+│   └── calibration.py
+├── validation/
+│   ├── rolling_backtest.py
+│   ├── metrics.py
+│   ├── baselines.py
+│   └── ablation.py
+├── reports/
+└── main.py</pre>
+<p>Keep the first implementation local and reproducible. A vector database, cloud backend, authentication, elaborate agent framework, or polished user interface is not required to establish whether the central hypothesis works.</p>
+</section>
+
+<section>
+<h2>14. Success criteria and decision gates</h2>
+<table><tr><th>Gate</th><th>Requirement before proceeding</th></tr>
+<tr><td>Data integrity</td><td>Sources, years, editions, and answer-key provenance recorded.</td></tr>
+<tr><td>Traceability</td><td>Every accepted knowledge unit links to textbook evidence.</td></tr>
+<tr><td>Question mapping</td><td>Ambiguous and disputed mappings are reviewed and flagged.</td></tr>
+<tr><td>Temporal integrity</td><td>No known target-year or future-data leakage.</td></tr>
+<tr><td>Backtesting</td><td>At least three usable chronological test years, if the archive supports them.</td></tr>
+<tr><td>Baselines</td><td>Random, frequency-only, and independent human baseline included.</td></tr>
+<tr><td>Performance</td><td>Predefined, meaningful improvement over baseline across years, not one lucky result.</td></tr>
+<tr><td>Reproducibility</td><td>Same data snapshot, code version, and configuration reproduce the same ranking.</td></tr></table>
+<p>Do not choose a performance threshold after seeing the results. First estimate baseline performance and data uncertainty, then define what improvement would be practically meaningful.</p>
+</section>
+
+<section>
+<h2>15. Risks, limitations, and safeguards</h2>
+<ul><li><strong>Small sample size:</strong> annual papers may provide too few observations for complex models. Prefer simple, regularised models and report uncertainty.</li><li><strong>Changing syllabus and exam design:</strong> older patterns may stop being relevant. Track policy and syllabus changes explicitly.</li><li><strong>OCR errors:</strong> Bengali text, scientific names, symbols, and tables can be corrupted. Preserve page images and verify critical fields.</li><li><strong>Question mapping subjectivity:</strong> independent reviewers and a written annotation rubric are needed.</li><li><strong>Overfitting:</strong> rolling validation, nested tuning, and a final untouched holdout are required.</li><li><strong>False confidence:</strong> probability estimates must be calibrated; otherwise report ranking scores only.</li><li><strong>Copyright and access:</strong> use materials lawfully, respect publisher and examination-paper rights, and do not assume that a publicly accessible PDF is unrestricted for redistribution.</li><li><strong>Strategic adaptation:</strong> if exam setters change their behaviour, historical relationships may weaken. Monitor drift and retrain only under a documented protocol.</li></ul>
+</section>
+
+<section>
+<h2>16. The adversarial feedback-loop thesis</h2>
+<p>The long-term educational argument should be framed carefully. A prediction system does not automatically destroy rote-learning examinations. It may initially make preparation more targeted and memorisation more efficient.</p>
+<div class="flow">
+<div class="node"><strong>Predictor</strong><br><small>Identifies recurring and high-probability knowledge units</small></div>
+<div class="arrow">↕</div>
+<div class="node"><strong>Examiner</strong><br><small>Changes question selection, wording, and assessment design</small></div>
+<div class="arrow">↕</div>
+<div class="node"><strong>Updated examination environment</strong><br><small>Old patterns may weaken; new patterns emerge</small></div>
+</div>
+<p>The defensible long-term hypothesis is that highly predictable assessment may expose weaknesses in an examination methodology and create pressure for more unseen application, analytical problem-solving, and practical evaluation. This is a possibility to investigate, not a guaranteed outcome.</p>
+</section>
+
+<section>
+<h2>17. Information required from the project owner</h2>
+<p>The technical design can now be refined using the real source material and the details of the intended plan. The following information is needed before implementation decisions are locked:</p>
+<ol><li><strong>Textbook inventory:</strong> exact NCTB Biology book titles, class/paper, edition or publication years, and whether the PDFs are selectable text or scanned images.</li><li><strong>Question-paper archive:</strong> available medical admission years, whether each file contains a full paper, and whether multiple versions or coaching reconstructions are mixed together.</li><li><strong>Answer keys:</strong> official keys, coaching keys, or no keys; how conflicting answers should be resolved.</li><li><strong>Exam format:</strong> which admission years and exam rules should be treated as comparable, including any syllabus or mark-distribution changes.</li><li><strong>Prediction budget:</strong> whether the target is 500–600 units across all Biology or a different practical revision budget.</li><li><strong>Intended use:</strong> private admission preparation first, research prototype, or eventual public product.</li><li><strong>Compute and API constraints:</strong> local device, Colab, available GPU, API budget, and whether offline processing is preferred.</li></ol>
+<div class="callout success"><strong>Recommended immediate next step:</strong> audit a small sample of textbook PDFs and question papers from several years. Confirm extraction quality, document structure, and year metadata before building the full ingestion pipeline.</div>
+</section>
+
+<section>
+<h2>18. Current status: design only</h2>
+<div class="kpi">
+<div><strong>0</strong><span class="muted">Verified source documents in this experiment</span></div>
+<div><strong>0</strong><span class="muted">Validated knowledge units</span></div>
+<div><strong>0</strong><span class="muted">Completed backtest runs</span></div>
+<div><strong>0%</strong><span class="muted">Measured prediction coverage so far</span></div>
+</div>
+<p>This is intentional. The project is at the research-design stage. The hypothetical examples and proposed weights are not findings. No claim of 70–80% prediction accuracy has been established.</p>
+</section>
+<footer>Exam Intelligence Engine · Experiment 001 · Biology / Bangladesh Medical Admission<br>Research design draft · Version 0.1</footer>
+</main>
+</body>
+</html>
