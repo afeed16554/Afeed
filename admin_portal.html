@@ -43,22 +43,26 @@
 
     <!-- Offline Banner (Hidden by default) -->
     <div id="offlineBanner" class="fixed top-0 left-0 w-full bg-red-600 text-white text-center py-2 text-sm font-bold z-[100] transform -translate-y-full transition-transform duration-300 flex items-center justify-center gap-2 shadow-lg">
-        <i data-lucide="wifi-off" class="w-4 h-4"></i> No internet connection. Changes cannot be saved to GitHub.
+        <i data-lucide="wifi-off" class="w-4 h-4"></i> No internet connection. Changes cannot be saved right now.
     </div>
 
     <!-- Navbar -->
     <nav class="sticky top-0 z-40 border-b border-slate-800/80 glass-panel">
-        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <span class="font-black text-2xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-red-500 to-orange-500">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="p-2 rounded-xl border border-slate-700 bg-slate-800/70 hover:bg-slate-700 text-slate-300 hover:text-white transition-all flex items-center gap-1.5 text-xs font-bold shrink-0" title="Back to Dashboard">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Dashboard</span>
+                </a>
+                <span class="font-black text-xl sm:text-2xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-red-500 to-orange-500 truncate">
                     AFEED Admin OS
                 </span>
-                <span class="px-2 py-1 rounded text-[10px] font-bold bg-red-500/20 text-red-400 border border-red-500/30 uppercase tracking-widest hidden md:block">
-                    Live Visual Manager
+                <span id="storageBadge" class="px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 uppercase tracking-widest hidden md:inline-flex items-center gap-1.5 shrink-0">
+                    <i data-lucide="hard-drive" class="w-3 h-3"></i> Local Server
                 </span>
             </div>
             
-            <button onclick="toggleModal('settingsModal')" class="p-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all focus:ring-2 focus:ring-indigo-500/50" title="Settings & API Key">
+            <button onclick="openSettingsModal()" class="p-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all focus:ring-2 focus:ring-indigo-500/50 shrink-0" title="Storage Settings & GitHub Sync">
                 <i data-lucide="settings" class="w-5 h-5"></i>
             </button>
         </div>
@@ -66,7 +70,12 @@
 
     <!-- Main Visual Grid -->
     <main class="max-w-6xl mx-auto px-6 py-12 relative z-10">
-        
+        <!-- Toast / Global Feedback -->
+        <div id="globalNotice" class="hidden max-w-2xl mx-auto mb-8 px-4 py-3 rounded-2xl text-sm font-semibold border flex items-center justify-between gap-3">
+            <span id="globalNoticeText"></span>
+            <button type="button" onclick="hideGlobalNotice()" class="text-current opacity-70 hover:opacity-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
         <!-- Tabs & Add Subject -->
         <div id="subject-selector" class="flex flex-wrap justify-center items-center gap-3 max-w-3xl mx-auto mb-16">
             <!-- Tabs injected here -->
@@ -74,9 +83,11 @@
 
         <!-- Papers & Chapters -->
         <div id="papers-container" class="space-y-16">
-            <!-- Grids injected here -->
+            <div class="flex flex-col items-center justify-center py-20 text-slate-400">
+                <i data-lucide="loader-2" class="w-8 h-8 animate-spin mb-3 text-indigo-400"></i>
+                <p class="text-sm font-semibold">Loading database...</p>
+            </div>
         </div>
-
     </main>
 
     <!-- ========================================================= -->
@@ -85,25 +96,63 @@
 
     <!-- Settings Modal -->
     <div id="settingsModal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none modal-closed" style="background: rgba(0,0,0,0.8);">
-        <div class="modal-content bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-2xl w-full max-w-md">
+        <div class="modal-content bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto no-scrollbar">
             <div class="flex justify-between items-center mb-6">
-                <h2 class="text-lg font-bold text-white flex items-center gap-2"><i data-lucide="settings" class="w-5 h-5 text-indigo-400"></i> Settings & Credentials</h2>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2"><i data-lucide="settings" class="w-5 h-5 text-indigo-400"></i> Storage & Credentials</h2>
                 <button onclick="toggleModal('settingsModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
+
             <div class="space-y-4">
-                <div><label class="block text-xs uppercase text-slate-400 mb-1">GitHub Username</label><input id="ghUser" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
-                <div><label class="block text-xs uppercase text-slate-400 mb-1">Repository Name</label><input id="ghRepo" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
                 <div>
-                    <label class="block text-xs uppercase text-slate-400 mb-1 flex justify-between">
-                        <span>Personal Access Token</span>
-                        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" class="text-indigo-400 hover:underline">Get Token</a>
-                    </label>
-                    <input id="ghToken" type="password" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white">
+                    <label class="block text-xs uppercase text-slate-400 mb-2">Save Mode</label>
+                    <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                        <button type="button" id="storageLocalBtn" onclick="selectStorageMode('local')" class="py-2 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 bg-emerald-600 text-white">
+                            <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> Local Server
+                        </button>
+                        <button type="button" id="storageGithubBtn" onclick="selectStorageMode('github')" class="py-2 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+                            <i data-lucide="github" class="w-3.5 h-3.5"></i> GitHub Sync
+                        </button>
+                    </div>
+                    <p id="storageModeHint" class="text-xs text-slate-400 mt-2">Saves directly to this app's server (<code class="text-emerald-400">data.json</code>). No token needed.</p>
                 </div>
+
+                <div id="githubFields" class="space-y-4 hidden">
+                    <div><label class="block text-xs uppercase text-slate-400 mb-1">GitHub Username</label><input id="ghUser" type="text" placeholder="e.g. afeed16554" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
+                    <div><label class="block text-xs uppercase text-slate-400 mb-1">Repository Name</label><input id="ghRepo" type="text" placeholder="e.g. Afeed" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
+                    <div>
+                        <label class="block text-xs uppercase text-slate-400 mb-1 flex justify-between">
+                            <span>Personal Access Token</span>
+                            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:underline">Get Token</a>
+                        </label>
+                        <input id="ghToken" type="password" placeholder="ghp_... or github_pat_..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white">
+                    </div>
+                </div>
+
+                <div id="settingsStatusLog" class="text-center text-xs font-mono hidden"></div>
+
                 <div class="flex gap-3 mt-6">
-                    <button type="button" onclick="clearConfig()" class="w-1/3 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold transition-colors text-sm">Clear Data</button>
+                    <button type="button" onclick="clearConfig()" class="w-1/3 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold transition-colors text-sm">Reset</button>
                     <button type="button" onclick="saveConfig()" class="w-2/3 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-white font-bold text-sm transition-colors">Save & Connect</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal (replaces window.confirm for iframe compatibility) -->
+    <div id="confirmModal" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 opacity-0 pointer-events-none modal-closed" style="background: rgba(0,0,0,0.8);">
+        <div class="modal-content bg-slate-900 border border-slate-700 p-6 rounded-3xl shadow-2xl w-full max-w-sm">
+            <div class="flex items-start gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="confirmTitle" class="text-base font-bold text-white">Confirm Action</h3>
+                    <p id="confirmMessage" class="text-xs text-slate-400 mt-1 leading-relaxed"></p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button type="button" id="confirmCancelBtn" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold text-sm transition-colors">Cancel</button>
+                <button type="button" id="confirmOkBtn" class="flex-1 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl font-bold text-sm transition-colors">Delete</button>
             </div>
         </div>
     </div>
@@ -127,7 +176,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div><label class="block text-xs uppercase font-semibold text-slate-400 mb-2">Chapter Name (EN)</label><input id="editChName" required type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-indigo-500 outline-none"></div>
                             <div><label class="block text-xs uppercase font-semibold text-slate-400 mb-2">Chapter Name (BN)</label><input id="editChBn" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-indigo-500 outline-none"></div>
-                            <div><label class="block text-xs uppercase font-semibold text-slate-400 mb-2 flex justify-between"><span>Icon Name</span><a href="https://lucide.dev/icons" target="_blank" class="text-indigo-400 hover:underline">Find Icons</a></label><input id="editChIcon" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-indigo-500 outline-none"></div>
+                            <div><label class="block text-xs uppercase font-semibold text-slate-400 mb-2 flex justify-between"><span>Icon Name</span><a href="https://lucide.dev/icons" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:underline">Find Icons</a></label><input id="editChIcon" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-indigo-500 outline-none"></div>
                             <div><label class="block text-xs uppercase font-semibold text-slate-400 mb-2">Keywords (Comma separated)</label><input id="editChKeywords" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-indigo-500 outline-none"></div>
                         </div>
                         <div class="flex gap-3">
@@ -166,7 +215,7 @@
                             </div>
                             <div id="fileNameWrapper">
                                 <label class="block text-xs uppercase font-semibold text-slate-400 mb-2">File Name (.html)</label>
-                                <input id="fileName" required type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-indigo-500 outline-none">
+                                <input id="fileName" required type="text" placeholder="e.g. wave_lab.html" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-indigo-500 outline-none">
                             </div>
                             <div id="linkUrlWrapper" class="hidden">
                                 <label class="block text-xs uppercase font-semibold text-slate-400 mb-2">Target URL</label>
@@ -183,7 +232,7 @@
                         </button>
                     </form>
                 </div>
-                <div id="modalStatusLog" class="text-sm font-mono text-center h-6 hidden"></div>
+                <div id="modalStatusLog" class="text-sm font-mono text-center min-h-[1.5rem] hidden break-words"></div>
             </div>
         </div>
     </div>
@@ -196,14 +245,14 @@
                 <button onclick="toggleModal('addSubjectModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form onsubmit="handleAddSubject(event)" class="space-y-4">
-                <div><label class="block text-xs uppercase text-slate-400 mb-1">Subject Key (e.g. biology)</label><input id="newSubId" required pattern="[a-z0-9_]+" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white placeholder-slate-600" placeholder="Lowercase, no spaces"></div>
+                <div><label class="block text-xs uppercase text-slate-400 mb-1">Subject Key (e.g. biology)</label><input id="newSubId" required pattern="[a-z0-9_-]+" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white placeholder-slate-600" placeholder="Lowercase, no spaces"></div>
                 <div><label class="block text-xs uppercase text-slate-400 mb-1">Display Name (e.g. Biology)</label><input id="newSubName" required type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
                 <div class="grid grid-cols-2 gap-4">
-                    <div><label class="block text-xs uppercase text-slate-400 mb-1">Icon <a href="https://lucide.dev/icons" target="_blank" class="text-indigo-400 hover:underline">(Find)</a></label><input id="newSubIcon" required type="text" placeholder="e.g. dna" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
+                    <div><label class="block text-xs uppercase text-slate-400 mb-1">Icon <a href="https://lucide.dev/icons" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:underline">(Find)</a></label><input id="newSubIcon" required type="text" placeholder="e.g. dna" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
                     <div><label class="block text-xs uppercase text-slate-400 mb-1">Item Label</label><input id="newSubLabel" required type="text" placeholder="e.g. Simulation" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
                 </div>
                 <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-white font-bold text-sm mt-4 transition-colors">Create Subject</button>
-                <div id="subStatusLog" class="text-center text-sm font-mono mt-2 hidden"></div>
+                <div id="subStatusLog" class="text-center text-sm font-mono mt-2 hidden break-words"></div>
             </form>
         </div>
     </div>
@@ -231,7 +280,7 @@
                     </select>
                 </div>
                 <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-xl text-white font-bold text-sm mt-4 transition-colors">Create Paper</button>
-                <div id="papStatusLog" class="text-center text-sm font-mono mt-2 hidden"></div>
+                <div id="papStatusLog" class="text-center text-sm font-mono mt-2 hidden break-words"></div>
             </form>
         </div>
     </div>
@@ -246,9 +295,9 @@
             <form onsubmit="handleAddChapter(event)" class="space-y-4">
                 <div><label class="block text-xs uppercase text-slate-400 mb-1">Chapter Name (EN)</label><input id="newChapTitle" required type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
                 <div><label class="block text-xs uppercase text-slate-400 mb-1">Chapter Name (BN)</label><input id="newChapBn" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
-                <div><label class="block text-xs uppercase text-slate-400 mb-1">Icon <a href="https://lucide.dev/icons" target="_blank" class="text-indigo-400 hover:underline">(Find)</a></label><input id="newChapIcon" type="text" placeholder="e.g. box" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
+                <div><label class="block text-xs uppercase text-slate-400 mb-1">Icon <a href="https://lucide.dev/icons" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:underline">(Find)</a></label><input id="newChapIcon" type="text" placeholder="e.g. box" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none text-white"></div>
                 <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-white font-bold text-sm mt-4 transition-colors">Create Chapter</button>
-                <div id="chapStatusLog" class="text-center text-sm font-mono mt-2 hidden"></div>
+                <div id="chapStatusLog" class="text-center text-sm font-mono mt-2 hidden break-words"></div>
             </form>
         </div>
     </div>
@@ -270,7 +319,7 @@
                     <button type="button" onclick="handleDeleteSubject()" class="w-1/3 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 rounded-xl font-bold transition-colors text-sm">Delete</button>
                     <button type="submit" class="w-2/3 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-white font-bold text-sm transition-colors">Save Changes</button>
                 </div>
-                <div id="editSubStatusLog" class="text-center text-sm font-mono mt-2 hidden"></div>
+                <div id="editSubStatusLog" class="text-center text-sm font-mono mt-2 hidden break-words"></div>
             </form>
         </div>
     </div>
@@ -301,7 +350,7 @@
                     <button type="button" onclick="handleDeletePaper()" class="w-1/3 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 rounded-xl font-bold transition-colors text-sm">Delete</button>
                     <button type="submit" class="w-2/3 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl text-white font-bold text-sm transition-colors">Save Changes</button>
                 </div>
-                <div id="editPapStatusLog" class="text-center text-sm font-mono mt-2 hidden"></div>
+                <div id="editPapStatusLog" class="text-center text-sm font-mono mt-2 hidden break-words"></div>
             </form>
         </div>
     </div>
@@ -310,10 +359,160 @@
     <!-- JAVASCRIPT LOGIC -->
     <!-- ========================================================= -->
     <script>
+        const PROTECTED_FILES = new Set(['index.html', 'admin_portal.html', 'study-center.html', 'googled8b4f25649b6c39f.html']);
+        const ADMIN_HEADER = { 'X-Requested-With': 'AFEED-Admin' };
+
         let db = {};
         let currentSubject = 'physics';
         let activeContext = { subjectId: null, paperId: null, chapterId: null };
         let currentAddMode = 'file';
+        let storageMode = 'local'; // Default to reliable local server API
+        let pendingStorageMode = 'local';
+        let confirmResolver = null;
+
+        /* === SAFE UTILITIES === */
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isExternalUrl(link) {
+            if (typeof link !== 'string') return false;
+            return /^https?:\/\//i.test(link.trim());
+        }
+
+        function encodeBase64Utf8(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+            }
+            return btoa(binary);
+        }
+
+        function decodeBase64Utf8(b64) {
+            const clean = String(b64 || '').replace(/\s/g, '');
+            const binary = atob(clean);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        function encodeGitHubPath(filePath) {
+            return String(filePath).split('/').map(encodeURIComponent).join('/');
+        }
+
+        function showGlobalNotice(message, type = 'success') {
+            const box = document.getElementById('globalNotice');
+            const text = document.getElementById('globalNoticeText');
+            box.className = 'max-w-2xl mx-auto mb-8 px-4 py-3 rounded-2xl text-sm font-semibold border flex items-center justify-between gap-3';
+            if (type === 'error') {
+                box.classList.add('bg-red-500/10', 'border-red-500/30', 'text-red-300');
+            } else if (type === 'info') {
+                box.classList.add('bg-indigo-500/10', 'border-indigo-500/30', 'text-indigo-300');
+            } else {
+                box.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+            }
+            text.textContent = message;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function hideGlobalNotice() {
+            document.getElementById('globalNotice').classList.add('hidden');
+        }
+
+        function hideLog(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('hidden');
+                el.textContent = '';
+            }
+        }
+
+        function setLogMsg(elementId, msg, type = 'info') {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.classList.remove('hidden', 'text-indigo-400', 'text-emerald-400', 'text-red-400');
+            if (type === 'info') el.classList.add('text-indigo-400');
+            else if (type === 'success') el.classList.add('text-emerald-400');
+            else el.classList.add('text-red-400');
+            el.textContent = msg;
+        }
+
+        /* === CUSTOM CONFIRM MODAL === */
+        function confirmAction(title, message, confirmLabel = 'Delete') {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmOkBtn').textContent = confirmLabel;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('opacity-0', 'pointer-events-none', 'modal-closed');
+            modal.classList.add('opacity-100', 'modal-open');
+            return new Promise((resolve) => {
+                confirmResolver = resolve;
+            });
+        }
+
+        function closeConfirmModal(result) {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('opacity-0', 'pointer-events-none', 'modal-closed');
+            modal.classList.remove('opacity-100', 'modal-open');
+            if (confirmResolver) {
+                const fn = confirmResolver;
+                confirmResolver = null;
+                fn(result);
+            }
+        }
+
+        /* === STORAGE MODE UI === */
+        function updateStorageBadge() {
+            const badge = document.getElementById('storageBadge');
+            if (!badge) return;
+            if (storageMode === 'github') {
+                badge.className = 'px-2.5 py-1 rounded text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 uppercase tracking-widest hidden md:inline-flex items-center gap-1.5 shrink-0';
+                badge.innerHTML = '<i data-lucide="github" class="w-3 h-3"></i> GitHub Sync';
+            } else {
+                badge.className = 'px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 uppercase tracking-widest hidden md:inline-flex items-center gap-1.5 shrink-0';
+                badge.innerHTML = '<i data-lucide="hard-drive" class="w-3 h-3"></i> Local Server';
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function selectStorageMode(mode) {
+            pendingStorageMode = mode === 'github' ? 'github' : 'local';
+            const localBtn = document.getElementById('storageLocalBtn');
+            const ghBtn = document.getElementById('storageGithubBtn');
+            const ghFields = document.getElementById('githubFields');
+            const hint = document.getElementById('storageModeHint');
+
+            if (pendingStorageMode === 'github') {
+                ghBtn.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 bg-indigo-600 text-white';
+                localBtn.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
+                ghFields.classList.remove('hidden');
+                hint.innerHTML = 'Commits changes directly to your GitHub repository using your Personal Access Token.';
+            } else {
+                localBtn.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 bg-emerald-600 text-white';
+                ghBtn.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
+                ghFields.classList.add('hidden');
+                hint.innerHTML = 'Saves directly to this app\'s server (<code class="text-emerald-400">data.json</code>). No token needed.';
+            }
+            hideLog('settingsStatusLog');
+        }
+
+        function openSettingsModal() {
+            hideLog('settingsStatusLog');
+            document.getElementById('ghUser').value = localStorage.getItem('gh_owner') || '';
+            document.getElementById('ghRepo').value = localStorage.getItem('gh_repo') || '';
+            document.getElementById('ghToken').value = localStorage.getItem('gh_pat') || '';
+            selectStorageMode(storageMode);
+            toggleModal('settingsModal');
+        }
 
         function setAddMode(mode) {
             currentAddMode = mode;
@@ -366,12 +565,13 @@
         });
         window.addEventListener('online', () => {
             document.getElementById('offlineBanner').classList.add('-translate-y-full');
-            if (Object.keys(db).length === 0) fetchDatabase(); // Retry fetching when internet returns
+            if (Object.keys(db).length === 0) fetchDatabase();
         });
 
         // Modal Utility
         function toggleModal(modalId) {
             const modal = document.getElementById(modalId);
+            if (!modal) return;
             if (modal.classList.contains('opacity-0')) {
                 modal.classList.remove('opacity-0', 'pointer-events-none', 'modal-closed');
                 modal.classList.add('opacity-100', 'modal-open');
@@ -379,6 +579,22 @@
                 modal.classList.add('opacity-0', 'pointer-events-none', 'modal-closed');
                 modal.classList.remove('opacity-100', 'modal-open');
             }
+        }
+
+        function openAddSubjectModal() {
+            hideLog('subStatusLog');
+            toggleModal('addSubjectModal');
+        }
+
+        function openAddPaperModal() {
+            hideLog('papStatusLog');
+            toggleModal('addPaperModal');
+        }
+
+        function openAddChapterModal(paperId) {
+            activeContext.paperId = paperId;
+            hideLog('chapStatusLog');
+            toggleModal('addChapterModal');
         }
 
         function getThemeClasses(themeColor) {
@@ -394,12 +610,172 @@
             return maps[themeColor] || maps.blue;
         }
 
-        /* === INITIALIZATION & DATA FETCHING === */
+        /* === STORAGE ADAPTER (Local Server API + Optional GitHub Sync) === */
+        async function localFetchDatabase() {
+            const res = await fetch('/api/data?t=' + Date.now(), { cache: 'no-store' });
+            const text = await res.text();
+            let parsed;
+            try {
+                parsed = JSON.parse(text);
+            } catch {
+                throw new Error('Server returned invalid JSON for database.');
+            }
+            if (!res.ok) {
+                throw new Error(parsed?.error || `Failed to load database (HTTP ${res.status}).`);
+            }
+            return { data: parsed, sha: null };
+        }
+
+        async function localSaveDatabase(nextDb) {
+            const res = await fetch('/api/data', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...ADMIN_HEADER,
+                },
+                body: JSON.stringify(nextDb),
+            });
+            const payload = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(payload.error || `Failed to save database (HTTP ${res.status}).`);
+            }
+            return payload.data || nextDb;
+        }
+
+        async function localUploadSimulation(fileName, contentBase64) {
+            const res = await fetch('/api/simulations', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...ADMIN_HEADER,
+                },
+                body: JSON.stringify({ fileName, contentBase64 }),
+            });
+            const payload = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(payload.error || `Failed to upload file (HTTP ${res.status}).`);
+            }
+            return payload;
+        }
+
+        async function localDeleteSimulation(fileName) {
+            const res = await fetch('/api/simulations/' + encodeURIComponent(fileName), {
+                method: 'DELETE',
+                headers: { ...ADMIN_HEADER },
+            });
+            const payload = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(payload.error || `Failed to delete file (HTTP ${res.status}).`);
+            }
+            return payload;
+        }
+
+        function getGitHubCredentials() {
+            const owner = document.getElementById('ghUser').value.trim();
+            const repo = document.getElementById('ghRepo').value.trim();
+            const token = document.getElementById('ghToken').value.trim();
+            if (!owner || !repo || !token) {
+                throw new Error('GitHub Username, Repository Name, and Personal Access Token are all required in GitHub Sync mode.');
+            }
+            return { owner, repo, token };
+        }
+
+        async function githubApiFetch(filePath, method = 'GET', body = null, allowNotFound = false) {
+            const { owner, repo, token } = getGitHubCredentials();
+            const headers = {
+                'Authorization': `Bearer ${token}`,
+                'Accept': 'application/vnd.github.v3+json',
+            };
+            const options = { method, headers };
+            if (body) {
+                headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(body);
+            }
+
+            const encodedPath = encodeGitHubPath(filePath);
+            const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}` + (method === 'GET' ? `?t=${Date.now()}` : '');
+
+            let res;
+            try {
+                res = await fetch(url, options);
+            } catch {
+                throw new Error('Could not reach GitHub API. Check your connection or switch to Local Server mode in Settings.');
+            }
+
+            if (res.status === 404 && allowNotFound) return null;
+
+            const payload = await res.json().catch(() => null);
+            if (!res.ok) {
+                const detail = payload?.message || res.statusText || `HTTP ${res.status}`;
+                throw new Error(`GitHub API Error (${res.status}): ${detail}`);
+            }
+            return payload;
+        }
+
+        /* === INITIALIZATION & EVENT BINDING === */
         window.onload = function() {
             lucide.createIcons();
+
+            const savedMode = localStorage.getItem('afeed_storage_mode');
+            storageMode = savedMode === 'github' ? 'github' : 'local';
             document.getElementById('ghUser').value = localStorage.getItem('gh_owner') || '';
             document.getElementById('ghRepo').value = localStorage.getItem('gh_repo') || '';
             document.getElementById('ghToken').value = localStorage.getItem('gh_pat') || '';
+            updateStorageBadge();
+
+            document.getElementById('confirmCancelBtn').addEventListener('click', () => closeConfirmModal(false));
+            document.getElementById('confirmOkBtn').addEventListener('click', () => closeConfirmModal(true));
+
+            document.getElementById('fileUpload').addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                const fileNameInput = document.getElementById('fileName');
+                if (file && !fileNameInput.value.trim()) {
+                    fileNameInput.value = file.name;
+                }
+            });
+
+            // Delegated click handlers so special characters in IDs never break inline JS
+            document.getElementById('subject-selector').addEventListener('click', (e) => {
+                const editTrigger = e.target.closest('[data-edit-subject]');
+                if (editTrigger) {
+                    e.stopPropagation();
+                    openEditSubjectModal(editTrigger.dataset.editSubject);
+                    return;
+                }
+                const tabBtn = e.target.closest('[data-switch-subject]');
+                if (tabBtn) {
+                    switchSubject(tabBtn.dataset.switchSubject);
+                }
+            });
+
+            document.getElementById('papers-container').addEventListener('click', (e) => {
+                const editPaperBtn = e.target.closest('[data-edit-paper]');
+                if (editPaperBtn) {
+                    openEditPaperModal(editPaperBtn.dataset.editPaper);
+                    return;
+                }
+                const addChapBtn = e.target.closest('[data-add-chapter]');
+                if (addChapBtn) {
+                    openAddChapterModal(addChapBtn.dataset.addChapter);
+                    return;
+                }
+                const manageBtn = e.target.closest('[data-manage-chapter]');
+                if (manageBtn) {
+                    openManagerModal(
+                        manageBtn.dataset.subjectId,
+                        manageBtn.dataset.paperId,
+                        manageBtn.dataset.chapterId
+                    );
+                }
+            });
+
+            document.getElementById('existingSimsList').addEventListener('click', (e) => {
+                const delBtn = e.target.closest('[data-delete-sim-index]');
+                if (delBtn) {
+                    handleDelete(Number(delBtn.dataset.deleteSimIndex));
+                }
+            });
+
             fetchDatabase();
         };
 
@@ -410,7 +786,7 @@
                     <div class="flex flex-col items-center justify-center py-20 text-center">
                         <div class="w-16 h-16 bg-red-500/10 text-red-500 rounded-2xl flex items-center justify-center mb-4 border border-red-500/20"><i data-lucide="wifi-off" class="w-8 h-8"></i></div>
                         <h2 class="text-2xl font-bold text-white mb-2">You are Offline</h2>
-                        <p class="text-slate-400">Please connect to the internet to load and edit the database.</p>
+                        <p class="text-slate-400">Please reconnect to load and edit the database.</p>
                     </div>
                 `;
                 lucide.createIcons();
@@ -418,19 +794,41 @@
             }
 
             try {
-                if(document.getElementById('ghToken').value) {
-                    const fileData = await apiFetch('data.json');
-                    db = JSON.parse(decodeURIComponent(escape(atob(fileData.content))));
+                if (storageMode === 'github') {
+                    const fileData = await githubApiFetch('data.json');
+                    db = JSON.parse(decodeBase64Utf8(fileData.content));
                 } else {
-                    const res = await fetch('data.json?t=' + Date.now());
-                    if(res.ok) db = await res.json();
+                    const result = await localFetchDatabase();
+                    db = result.data;
                 }
-                
-                if (Object.keys(db).length > 0 && !db[currentSubject]) currentSubject = Object.keys(db)[0];
-                if(Object.keys(db).length > 0) renderApp();
-            } catch(e) {
-                console.error("Could not fetch database", e);
-                if(Object.keys(db).length === 0) toggleModal('settingsModal'); 
+
+                if (!db || typeof db !== 'object' || Array.isArray(db)) {
+                    throw new Error('Database format is invalid.');
+                }
+
+                hideGlobalNotice();
+                const keys = Object.keys(db);
+                if (keys.length > 0 && !db[currentSubject]) currentSubject = keys[0];
+                renderApp();
+            } catch (e) {
+                console.error("Could not fetch database:", e);
+                showGlobalNotice(e.message || 'Could not load database.', 'error');
+                if (Object.keys(db).length === 0) {
+                    document.getElementById('papers-container').innerHTML = `
+                        <div class="flex flex-col items-center justify-center py-16 text-center max-w-lg mx-auto bg-slate-900/60 border border-red-500/20 rounded-3xl p-8">
+                            <div class="w-14 h-14 bg-red-500/10 text-red-400 rounded-2xl flex items-center justify-center mb-4 border border-red-500/20">
+                                <i data-lucide="alert-circle" class="w-7 h-7"></i>
+                            </div>
+                            <h2 class="text-xl font-bold text-white mb-2">Could Not Load Database</h2>
+                            <p class="text-sm text-slate-400 mb-6">${escapeHtml(e.message || 'Unknown error occurred.')}</p>
+                            <div class="flex flex-wrap justify-center gap-3">
+                                <button type="button" onclick="fetchDatabase()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-sm transition-colors">Retry</button>
+                                <button type="button" onclick="openSettingsModal()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold text-sm transition-colors">Storage Settings</button>
+                            </div>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                }
             }
         }
 
@@ -440,40 +838,54 @@
             const tabContainer = document.getElementById('subject-selector');
             const papersContainer = document.getElementById('papers-container');
             
-            if (Object.keys(db).length > 0 && !db[currentSubject]) currentSubject = Object.keys(db)[0];
+            const subjectKeys = Object.keys(db);
+            if (subjectKeys.length > 0 && !db[currentSubject]) currentSubject = subjectKeys[0];
             
             // Build Tabs
             let tabsHtml = Object.entries(db).map(([key, data]) => {
                 const isActive = key === currentSubject;
                 const css = isActive ? 'bg-indigo-500/20 border-indigo-500 text-indigo-400' : 'bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800';
-                const editBtn = isActive ? `<span onclick="event.stopPropagation(); openEditSubjectModal('${key}')" class="ml-1.5 p-1 hover:bg-indigo-500/30 rounded-md transition-colors"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></span>` : '';
-                return `<button onclick="switchSubject('${key}')" class="flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border smooth-transition ${css}"><i data-lucide="${data.icon}" class="w-4 h-4"></i>${data.name}${editBtn}</button>`;
+                const safeKey = escapeHtml(key);
+                const editBtn = isActive
+                    ? `<span role="button" tabindex="0" data-edit-subject="${safeKey}" class="ml-1.5 p-1 hover:bg-indigo-500/30 rounded-md transition-colors" title="Edit Subject"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></span>`
+                    : '';
+                return `<button type="button" data-switch-subject="${safeKey}" class="flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border smooth-transition ${css}"><i data-lucide="${escapeHtml(data.icon || 'book')}" class="w-4 h-4"></i>${escapeHtml(data.name)}${editBtn}</button>`;
             }).join('');
             
-            tabsHtml += `<button onclick="toggleModal('addSubjectModal')" class="flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border border-dashed border-slate-600 text-slate-400 hover:text-white hover:border-slate-400 transition-colors"><i data-lucide="plus" class="w-4 h-4"></i> Add Subject</button>`;
+            tabsHtml += `<button type="button" onclick="openAddSubjectModal()" class="flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border border-dashed border-slate-600 text-slate-400 hover:text-white hover:border-slate-400 transition-colors"><i data-lucide="plus" class="w-4 h-4"></i> Add Subject</button>`;
             tabContainer.innerHTML = tabsHtml;
 
             // Build Papers
             const subjectData = db[currentSubject];
-            if (!subjectData) { papersContainer.innerHTML = ''; return; }
+            if (!subjectData) {
+                papersContainer.innerHTML = `<div class="text-center py-16 text-slate-400 text-sm">No subjects yet. Click <strong class="text-white">Add Subject</strong> to get started.</div>`;
+                lucide.createIcons();
+                return;
+            }
 
-            let papersHtml = subjectData.papers.map(paper => {
+            const papers = Array.isArray(subjectData.papers) ? subjectData.papers : [];
+            let papersHtml = papers.map(paper => {
                 const theme = getThemeClasses(paper.themeColor);
-                let chaptersHtml = paper.chapters.map(ch => createAdminCard(currentSubject, paper.id, ch, theme)).join('');
+                const chapters = Array.isArray(paper.chapters) ? paper.chapters : [];
+                let chaptersHtml = chapters.map(ch => createAdminCard(currentSubject, paper.id, ch, theme)).join('');
                 
                 const addChapterCard = `
-                    <div onclick="openAddChapterModal('${paper.id}')" class="bg-slate-900/50 border-2 border-dashed border-slate-700 hover:border-indigo-500/50 rounded-2xl p-5 flex flex-col items-center justify-center text-slate-500 hover:text-indigo-400 cursor-pointer transition-colors min-h-[160px] hover-card">
+                    <div role="button" tabindex="0" data-add-chapter="${escapeHtml(paper.id)}" class="bg-slate-900/50 border-2 border-dashed border-slate-700 hover:border-indigo-500/50 rounded-2xl p-5 flex flex-col items-center justify-center text-slate-500 hover:text-indigo-400 cursor-pointer transition-colors min-h-[160px] hover-card">
                         <i data-lucide="plus-circle" class="w-8 h-8 mb-2"></i>
                         <span class="text-sm font-bold">Add New Chapter</span>
                     </div>`;
 
                 return `
                     <section class="bg-slate-900/30 p-6 rounded-3xl border border-slate-800/50 relative group">
-                        <div class="flex justify-between items-center mb-6">
-                            <h2 class="text-2xl font-bold text-white flex items-center gap-3">
-                                <i data-lucide="book-open" class="w-6 h-6 ${theme.text}"></i> ${paper.title}
-                            </h2>
-                            <button onclick="openEditPaperModal('${paper.id}')" class="p-2 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-700 text-slate-400 hover:text-white transition-all" title="Edit/Delete Paper"><i data-lucide="edit" class="w-5 h-5"></i></button>
+                        <div class="flex justify-between items-center mb-6 gap-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                                    <i data-lucide="book-open" class="w-6 h-6 ${theme.text} shrink-0"></i>
+                                    <span>${escapeHtml(paper.title)}</span>
+                                </h2>
+                                ${paper.bn ? `<p class="text-sm text-slate-400 mt-1 ml-9">${escapeHtml(paper.bn)}</p>` : ''}
+                            </div>
+                            <button type="button" data-edit-paper="${escapeHtml(paper.id)}" class="p-2 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-700 text-slate-400 hover:text-white transition-all shrink-0" title="Edit/Delete Paper"><i data-lucide="edit" class="w-5 h-5"></i></button>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                             ${chaptersHtml}
@@ -485,8 +897,8 @@
             
             papersHtml += `
                 <div class="mt-8 flex justify-center">
-                    <button onclick="toggleModal('addPaperModal')" class="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm border border-dashed border-slate-700 bg-slate-900/50 text-slate-400 hover:text-white hover:border-slate-500 transition-all">
-                        <i data-lucide="folder-plus" class="w-5 h-5"></i> Add New Paper to ${subjectData.name}
+                    <button type="button" onclick="openAddPaperModal()" class="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm border border-dashed border-slate-700 bg-slate-900/50 text-slate-400 hover:text-white hover:border-slate-500 transition-all">
+                        <i data-lucide="folder-plus" class="w-5 h-5"></i> Add New Paper to ${escapeHtml(subjectData.name)}
                     </button>
                 </div>
             `;
@@ -496,7 +908,7 @@
         }
 
         function createAdminCard(subId, paperId, chapter, theme) {
-            const simCount = chapter.simulations ? chapter.simulations.length : 0;
+            const simCount = Array.isArray(chapter.simulations) ? chapter.simulations.length : 0;
             const statusColor = simCount > 0 ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20' : 'text-slate-400 bg-slate-800 border-slate-700';
             
             return `
@@ -504,126 +916,156 @@
                     <div>
                         <div class="flex justify-between items-start mb-4">
                             <div class="w-10 h-10 rounded-xl ${theme.bgIcon} flex items-center justify-center ${theme.text}">
-                                <i data-lucide="${chapter.icon || 'file'}" class="w-5 h-5"></i>
+                                <i data-lucide="${escapeHtml(chapter.icon || 'file')}" class="w-5 h-5"></i>
                             </div>
                             <span class="text-[10px] px-2 py-1 rounded-md border font-bold uppercase tracking-wide ${statusColor}">
                                 ${simCount} Labs
                             </span>
                         </div>
-                        <h3 class="text-lg text-white font-bold mb-1">${chapter.name}</h3>
-                        <p class="text-sm text-slate-400">${chapter.bn}</p>
+                        <h3 class="text-lg text-white font-bold mb-1">${escapeHtml(chapter.name)}</h3>
+                        <p class="text-sm text-slate-400">${escapeHtml(chapter.bn || '')}</p>
                     </div>
                     
-                    <button onclick="openManagerModal('${subId}', '${paperId}', '${chapter.id}')" class="mt-6 w-full py-2.5 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-400 border border-indigo-500/30 rounded-xl font-bold text-sm smooth-transition flex items-center justify-center gap-2">
+                    <button type="button" data-manage-chapter="1" data-subject-id="${escapeHtml(subId)}" data-paper-id="${escapeHtml(paperId)}" data-chapter-id="${escapeHtml(chapter.id)}" class="mt-6 w-full py-2.5 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-400 border border-indigo-500/30 rounded-xl font-bold text-sm smooth-transition flex items-center justify-center gap-2">
                         <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Manage Logic
                     </button>
                 </div>
             `;
         }
 
-        /* === ADDING NEW ENTITIES (Subject, Paper, Chapter) === */
-        
-        function setLogMsg(elementId, msg, type = 'info') {
-            const el = document.getElementById(elementId);
-            el.classList.remove('hidden', 'text-indigo-400', 'text-emerald-400', 'text-red-400');
-            if(type==='info') el.classList.add('text-indigo-400');
-            else if(type==='success') el.classList.add('text-emerald-400');
-            else el.classList.add('text-red-400');
-            el.innerText = msg;
-        }
-
+        /* === MUTATION ENGINE === */
         async function commitDatabaseMutation(mutationFn, logElementId, successMsg) {
             try {
-                setLogMsg(logElementId, "Fetching latest database registry...");
-                const dbFile = await apiFetch('data.json');
-                const liveDb = JSON.parse(decodeURIComponent(escape(atob(dbFile.content))));
-                
-                mutationFn(liveDb);
+                if (storageMode === 'github') {
+                    setLogMsg(logElementId, "Fetching latest database from GitHub...");
+                    const dbFile = await githubApiFetch('data.json');
+                    const liveDb = JSON.parse(decodeBase64Utf8(dbFile.content));
 
-                setLogMsg(logElementId, "Saving changes to GitHub...");
-                const dbBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(liveDb, null, 2))));
-                await apiFetch('data.json', 'PUT', { message: successMsg, content: dbBase64, sha: dbFile.sha });
+                    mutationFn(liveDb);
+
+                    setLogMsg(logElementId, "Saving changes to GitHub...");
+                    const dbBase64 = encodeBase64Utf8(JSON.stringify(liveDb, null, 2));
+                    await githubApiFetch('data.json', 'PUT', { message: successMsg, content: dbBase64, sha: dbFile.sha });
+
+                    db = liveDb;
+                } else {
+                    setLogMsg(logElementId, "Fetching latest database...");
+                    const { data: liveDb } = await localFetchDatabase();
+
+                    mutationFn(liveDb);
+
+                    setLogMsg(logElementId, "Saving changes...");
+                    const savedDb = await localSaveDatabase(liveDb);
+                    db = savedDb;
+                }
 
                 setLogMsg(logElementId, "✅ " + successMsg, 'success');
-                
-                db = liveDb;
+                showGlobalNotice(successMsg, 'success');
                 renderApp();
                 return true;
             } catch (err) {
+                console.error('Database mutation failed:', err);
                 setLogMsg(logElementId, `Error: ${err.message}`, 'error');
                 return false;
             }
         }
 
+        /* === ADDING NEW ENTITIES (Subject, Paper, Chapter) === */
         async function handleAddSubject(e) {
             e.preventDefault();
             const btn = e.target.querySelector('button[type="submit"]');
             btn.disabled = true;
+            try {
+                const id = document.getElementById('newSubId').value.trim().toLowerCase();
+                const name = document.getElementById('newSubName').value.trim();
+                const icon = document.getElementById('newSubIcon').value.trim() || 'book';
+                const itemLabel = document.getElementById('newSubLabel').value.trim() || 'Simulation';
 
-            const id = document.getElementById('newSubId').value.trim().toLowerCase();
-            const name = document.getElementById('newSubName').value.trim();
-            const icon = document.getElementById('newSubIcon').value.trim();
-            const itemLabel = document.getElementById('newSubLabel').value.trim();
+                const success = await commitDatabaseMutation((liveDb) => {
+                    if (liveDb[id]) throw new Error("Subject ID already exists!");
+                    liveDb[id] = { name, icon, itemLabel, papers: [] };
+                }, 'subStatusLog', `Added Subject: ${name}`);
 
-            const success = await commitDatabaseMutation((liveDb) => {
-                if (liveDb[id]) throw new Error("Subject ID already exists!");
-                liveDb[id] = { name, icon, itemLabel, papers: [] };
-            }, 'subStatusLog', `Added Subject: ${name}`);
-
-            if (success) setTimeout(() => { toggleModal('addSubjectModal'); e.target.reset(); document.getElementById('subStatusLog').classList.add('hidden'); }, 1500);
-            btn.disabled = false;
+                if (success) {
+                    currentSubject = id;
+                    renderApp();
+                    setTimeout(() => {
+                        toggleModal('addSubjectModal');
+                        e.target.reset();
+                        hideLog('subStatusLog');
+                    }, 700);
+                }
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         async function handleAddPaper(e) {
             e.preventDefault();
             const btn = e.target.querySelector('button[type="submit"]');
             btn.disabled = true;
+            try {
+                const title = document.getElementById('newPapTitle').value.trim();
+                const bn = document.getElementById('newPapBn').value.trim();
+                const themeColor = document.getElementById('newPapTheme').value;
+                const id = 'paper_' + Date.now().toString(36);
 
-            const title = document.getElementById('newPapTitle').value.trim();
-            const bn = document.getElementById('newPapBn').value.trim();
-            const themeColor = document.getElementById('newPapTheme').value;
-            const id = 'paper_' + Date.now().toString(36);
+                const success = await commitDatabaseMutation((liveDb) => {
+                    if (!liveDb[currentSubject]) throw new Error("Current subject missing!");
+                    if (!Array.isArray(liveDb[currentSubject].papers)) liveDb[currentSubject].papers = [];
+                    liveDb[currentSubject].papers.push({ id, title, bn, themeColor, chapters: [] });
+                }, 'papStatusLog', `Added Paper: ${title}`);
 
-            const success = await commitDatabaseMutation((liveDb) => {
-                if (!liveDb[currentSubject]) throw new Error("Current subject missing!");
-                liveDb[currentSubject].papers.push({ id, title, bn, themeColor, chapters: [] });
-            }, 'papStatusLog', `Added Paper: ${title}`);
-
-            if (success) setTimeout(() => { toggleModal('addPaperModal'); e.target.reset(); document.getElementById('papStatusLog').classList.add('hidden'); }, 1500);
-            btn.disabled = false;
-        }
-
-        function openAddChapterModal(paperId) {
-            activeContext.paperId = paperId;
-            toggleModal('addChapterModal');
+                if (success) {
+                    setTimeout(() => {
+                        toggleModal('addPaperModal');
+                        e.target.reset();
+                        hideLog('papStatusLog');
+                    }, 700);
+                }
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         async function handleAddChapter(e) {
             e.preventDefault();
             const btn = e.target.querySelector('button[type="submit"]');
             btn.disabled = true;
+            try {
+                const name = document.getElementById('newChapTitle').value.trim();
+                const bn = document.getElementById('newChapBn').value.trim();
+                const icon = document.getElementById('newChapIcon').value.trim() || 'file';
+                const id = 'ch_' + Date.now().toString(36);
 
-            const name = document.getElementById('newChapTitle').value.trim();
-            const bn = document.getElementById('newChapBn').value.trim();
-            const icon = document.getElementById('newChapIcon').value.trim() || 'file';
-            const id = 'ch_' + Date.now().toString(36);
+                const success = await commitDatabaseMutation((liveDb) => {
+                    const paper = (liveDb[currentSubject]?.papers || []).find(p => p.id === activeContext.paperId);
+                    if (!paper) throw new Error("Selected paper not found!");
+                    if (!Array.isArray(paper.chapters)) paper.chapters = [];
+                    paper.chapters.push({ id, name, bn, status: "planned", icon, keywords: [], simulations: [] });
+                }, 'chapStatusLog', `Added Chapter: ${name}`);
 
-            const success = await commitDatabaseMutation((liveDb) => {
-                const paper = liveDb[currentSubject].papers.find(p => p.id === activeContext.paperId);
-                paper.chapters.push({ id, name, bn, status: "planned", icon, keywords: [], simulations: [] });
-            }, 'chapStatusLog', `Added Chapter: ${name}`);
-
-            if (success) setTimeout(() => { toggleModal('addChapterModal'); e.target.reset(); document.getElementById('chapStatusLog').classList.add('hidden'); }, 1500);
-            btn.disabled = false;
+                if (success) {
+                    setTimeout(() => {
+                        toggleModal('addChapterModal');
+                        e.target.reset();
+                        hideLog('chapStatusLog');
+                    }, 700);
+                }
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         /* === EDIT / DELETE LOGIC === */
         function openEditSubjectModal(subId) {
-            activeContext.subjectId = subId;
             const sub = db[subId];
-            document.getElementById('editSubName').value = sub.name;
-            document.getElementById('editSubIcon').value = sub.icon;
-            document.getElementById('editSubLabel').value = sub.itemLabel;
+            if (!sub) return;
+            activeContext.subjectId = subId;
+            document.getElementById('editSubName').value = sub.name || '';
+            document.getElementById('editSubIcon').value = sub.icon || '';
+            document.getElementById('editSubLabel').value = sub.itemLabel || '';
+            hideLog('editSubStatusLog');
             toggleModal('editSubjectModal');
         }
 
@@ -631,36 +1073,59 @@
             e.preventDefault();
             const btn = e.target.querySelector('button[type="submit"]');
             btn.disabled = true;
-            
-            const name = document.getElementById('editSubName').value.trim();
-            const icon = document.getElementById('editSubIcon').value.trim();
-            const itemLabel = document.getElementById('editSubLabel').value.trim();
+            try {
+                const name = document.getElementById('editSubName').value.trim();
+                const icon = document.getElementById('editSubIcon').value.trim() || 'book';
+                const itemLabel = document.getElementById('editSubLabel').value.trim() || 'Simulation';
 
-            const success = await commitDatabaseMutation((liveDb) => {
-                liveDb[activeContext.subjectId].name = name;
-                liveDb[activeContext.subjectId].icon = icon;
-                liveDb[activeContext.subjectId].itemLabel = itemLabel;
-            }, 'editSubStatusLog', `Updated Subject: ${name}`);
+                const success = await commitDatabaseMutation((liveDb) => {
+                    const sub = liveDb[activeContext.subjectId];
+                    if (!sub) throw new Error("Subject not found!");
+                    sub.name = name;
+                    sub.icon = icon;
+                    sub.itemLabel = itemLabel;
+                }, 'editSubStatusLog', `Updated Subject: ${name}`);
 
-            if (success) setTimeout(() => { toggleModal('editSubjectModal'); document.getElementById('editSubStatusLog').classList.add('hidden'); }, 1500);
-            btn.disabled = false;
+                if (success) {
+                    setTimeout(() => {
+                        toggleModal('editSubjectModal');
+                        hideLog('editSubStatusLog');
+                    }, 700);
+                }
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         async function handleDeleteSubject() {
-            if(!confirm("Are you sure? This deletes the entire subject and all papers/chapters inside it from the registry. HTML files will remain safely in GitHub.")) return;
+            const sub = db[activeContext.subjectId];
+            const ok = await confirmAction(
+                'Delete Subject?',
+                `This deletes "${sub?.name || activeContext.subjectId}" and all papers/chapters inside it from the registry. HTML files stay safely stored.`,
+                'Delete Subject'
+            );
+            if (!ok) return;
+
             const success = await commitDatabaseMutation((liveDb) => {
                 delete liveDb[activeContext.subjectId];
             }, 'editSubStatusLog', `Deleted Subject`);
 
-            if (success) setTimeout(() => { toggleModal('editSubjectModal'); document.getElementById('editSubStatusLog').classList.add('hidden'); }, 1500);
+            if (success) {
+                setTimeout(() => {
+                    toggleModal('editSubjectModal');
+                    hideLog('editSubStatusLog');
+                }, 700);
+            }
         }
 
         function openEditPaperModal(paperId) {
+            const paper = (db[currentSubject]?.papers || []).find(p => p.id === paperId);
+            if (!paper) return;
             activeContext.paperId = paperId;
-            const paper = db[currentSubject].papers.find(p => p.id === paperId);
-            document.getElementById('editPapTitle').value = paper.title;
+            document.getElementById('editPapTitle').value = paper.title || '';
             document.getElementById('editPapBn').value = paper.bn || '';
-            document.getElementById('editPapTheme').value = paper.themeColor;
+            document.getElementById('editPapTheme').value = paper.themeColor || 'blue';
+            hideLog('editPapStatusLog');
             toggleModal('editPaperModal');
         }
 
@@ -668,53 +1133,95 @@
             e.preventDefault();
             const btn = e.target.querySelector('button[type="submit"]');
             btn.disabled = true;
-            
-            const title = document.getElementById('editPapTitle').value.trim();
-            const bn = document.getElementById('editPapBn').value.trim();
-            const themeColor = document.getElementById('editPapTheme').value;
+            try {
+                const title = document.getElementById('editPapTitle').value.trim();
+                const bn = document.getElementById('editPapBn').value.trim();
+                const themeColor = document.getElementById('editPapTheme').value;
 
-            const success = await commitDatabaseMutation((liveDb) => {
-                const paper = liveDb[currentSubject].papers.find(p => p.id === activeContext.paperId);
-                paper.title = title;
-                paper.bn = bn;
-                paper.themeColor = themeColor;
-            }, 'editPapStatusLog', `Updated Paper: ${title}`);
+                const success = await commitDatabaseMutation((liveDb) => {
+                    const paper = (liveDb[currentSubject]?.papers || []).find(p => p.id === activeContext.paperId);
+                    if (!paper) throw new Error("Paper not found!");
+                    paper.title = title;
+                    paper.bn = bn;
+                    paper.themeColor = themeColor;
+                }, 'editPapStatusLog', `Updated Paper: ${title}`);
 
-            if (success) setTimeout(() => { toggleModal('editPaperModal'); document.getElementById('editPapStatusLog').classList.add('hidden'); }, 1500);
-            btn.disabled = false;
+                if (success) {
+                    setTimeout(() => {
+                        toggleModal('editPaperModal');
+                        hideLog('editPapStatusLog');
+                    }, 700);
+                }
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         async function handleDeletePaper() {
-            if(!confirm("Are you sure? This deletes the paper and all its chapters from the registry. HTML files will remain safely in GitHub.")) return;
+            const paper = (db[currentSubject]?.papers || []).find(p => p.id === activeContext.paperId);
+            const ok = await confirmAction(
+                'Delete Paper?',
+                `This deletes "${paper?.title || 'this paper'}" and all its chapters from the registry. HTML files stay safely stored.`,
+                'Delete Paper'
+            );
+            if (!ok) return;
+
             const success = await commitDatabaseMutation((liveDb) => {
-                const papers = liveDb[currentSubject].papers;
+                const papers = liveDb[currentSubject]?.papers;
+                if (!Array.isArray(papers)) throw new Error("Paper list not found!");
                 const idx = papers.findIndex(p => p.id === activeContext.paperId);
-                if(idx > -1) papers.splice(idx, 1);
+                if (idx > -1) papers.splice(idx, 1);
             }, 'editPapStatusLog', `Deleted Paper`);
 
-            if (success) setTimeout(() => { toggleModal('editPaperModal'); document.getElementById('editPapStatusLog').classList.add('hidden'); }, 1500);
+            if (success) {
+                setTimeout(() => {
+                    toggleModal('editPaperModal');
+                    hideLog('editPapStatusLog');
+                }, 700);
+            }
         }
 
         async function handleDeleteChapter() {
-            if(!confirm("Are you sure? This deletes the chapter from the registry. HTML files will remain safely in GitHub.")) return;
+            const ok = await confirmAction(
+                'Delete Chapter?',
+                'This deletes the chapter from the registry. HTML files stay safely stored.',
+                'Delete Chapter'
+            );
+            if (!ok) return;
+
             const success = await commitDatabaseMutation((liveDb) => {
-                const chapters = liveDb[activeContext.subjectId].papers.find(p => p.id === activeContext.paperId).chapters;
-                const idx = chapters.findIndex(c => c.id === activeContext.chapterId);
-                if(idx > -1) chapters.splice(idx, 1);
+                const paper = (liveDb[activeContext.subjectId]?.papers || []).find(p => p.id === activeContext.paperId);
+                if (!paper || !Array.isArray(paper.chapters)) throw new Error("Chapter not found!");
+                const idx = paper.chapters.findIndex(c => c.id === activeContext.chapterId);
+                if (idx > -1) paper.chapters.splice(idx, 1);
             }, 'modalStatusLog', `Deleted Chapter`);
 
-            if (success) setTimeout(() => { toggleModal('managerModal'); }, 1000);
+            if (success) {
+                setTimeout(() => {
+                    toggleModal('managerModal');
+                    hideLog('modalStatusLog');
+                }, 700);
+            }
         }
 
         /* === MANAGER MODAL LOGIC === */
+        function findActiveChapter(targetDb = db) {
+            const subject = targetDb[activeContext.subjectId];
+            if (!subject || !Array.isArray(subject.papers)) return null;
+            const paper = subject.papers.find(p => p.id === activeContext.paperId);
+            if (!paper || !Array.isArray(paper.chapters)) return null;
+            return paper.chapters.find(c => c.id === activeContext.chapterId) || null;
+        }
+
         function openManagerModal(subId, paperId, chapId) {
             activeContext = { subjectId: subId, paperId: paperId, chapterId: chapId };
-            const chapter = db[subId].papers.find(p => p.id === paperId).chapters.find(c => c.id === chapId);
-            const paper = db[subId].papers.find(p => p.id === paperId);
             const subject = db[subId];
+            const paper = (subject?.papers || []).find(p => p.id === paperId);
+            const chapter = (paper?.chapters || []).find(c => c.id === chapId);
+            if (!subject || !paper || !chapter) return;
 
-            document.getElementById('modalChapterName').innerText = chapter.name;
-            document.getElementById('modalChapterInfo').innerText = `${subject.name} > ${paper.title}`;
+            document.getElementById('modalChapterName').textContent = chapter.name;
+            document.getElementById('modalChapterInfo').textContent = `${subject.name} > ${paper.title}`;
             
             document.getElementById('editChName').value = chapter.name || '';
             document.getElementById('editChBn').value = chapter.bn || '';
@@ -724,23 +1231,23 @@
             renderExistingSims();
             document.getElementById('uploadForm').reset();
             setAddMode('file');
-            document.getElementById('modalStatusLog').classList.add('hidden');
+            hideLog('modalStatusLog');
 
             toggleModal('managerModal');
             lucide.createIcons();
         }
 
         function renderExistingSims() {
-            const chapter = db[activeContext.subjectId].papers.find(p => p.id === activeContext.paperId).chapters.find(c => c.id === activeContext.chapterId);
+            const chapter = findActiveChapter();
             const listContainer = document.getElementById('existingSimsList');
             
-            if (!chapter.simulations || chapter.simulations.length === 0) {
+            if (!chapter || !Array.isArray(chapter.simulations) || chapter.simulations.length === 0) {
                 listContainer.innerHTML = `<div class="text-sm text-slate-500 italic p-3 bg-slate-950 rounded-lg border border-slate-800">No simulations currently registered.</div>`;
                 return;
             }
 
             listContainer.innerHTML = chapter.simulations.map((sim, index) => {
-                const isExternal = sim.link.startsWith('http://') || sim.link.startsWith('https://');
+                const isExternal = isExternalUrl(sim.link);
                 return `
                 <div class="flex justify-between items-center p-3 bg-slate-950 rounded-xl border border-slate-800 group hover:border-slate-600 transition-colors">
                     <div class="flex items-center gap-3 overflow-hidden">
@@ -748,11 +1255,11 @@
                             <i data-lucide="${isExternal ? 'external-link' : 'file-code'}" class="w-3.5 h-3.5"></i>
                         </div>
                         <div class="flex flex-col overflow-hidden">
-                            <span class="text-sm font-semibold text-white truncate">${sim.title}</span>
-                            <span class="text-xs text-slate-500 truncate">${sim.link}</span>
+                            <span class="text-sm font-semibold text-white truncate">${escapeHtml(sim.title)}</span>
+                            <span class="text-xs text-slate-500 truncate">${escapeHtml(sim.link)}</span>
                         </div>
                     </div>
-                    <button onclick="handleDelete(${index})" class="p-2 ml-2 text-slate-500 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors flex-shrink-0" title="Delete Simulation">
+                    <button type="button" data-delete-sim-index="${index}" class="p-2 ml-2 text-slate-500 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors flex-shrink-0" title="Delete Simulation">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -764,21 +1271,29 @@
             e.preventDefault();
             const btn = e.target.querySelector('button[type="submit"]');
             btn.disabled = true;
+            try {
+                const name = document.getElementById('editChName').value.trim();
+                const bn = document.getElementById('editChBn').value.trim();
+                const icon = document.getElementById('editChIcon').value.trim() || 'file';
+                const keywordsRaw = document.getElementById('editChKeywords').value;
+                const keywords = keywordsRaw ? keywordsRaw.split(',').map(k => k.trim()).filter(Boolean) : [];
 
-            const name = document.getElementById('editChName').value.trim();
-            const bn = document.getElementById('editChBn').value.trim();
-            const icon = document.getElementById('editChIcon').value.trim();
-            const keywordsRaw = document.getElementById('editChKeywords').value;
-            const keywords = keywordsRaw ? keywordsRaw.split(',').map(k => k.trim()).filter(k => k) : [];
+                const success = await commitDatabaseMutation((liveDb) => {
+                    const chapter = findActiveChapter(liveDb);
+                    if (!chapter) throw new Error("Chapter not found!");
+                    chapter.name = name;
+                    chapter.bn = bn;
+                    chapter.icon = icon;
+                    chapter.keywords = keywords;
+                }, 'modalStatusLog', `Updated details for ${name}`);
 
-            await commitDatabaseMutation((liveDb) => {
-                const chapter = liveDb[activeContext.subjectId].papers.find(p => p.id === activeContext.paperId).chapters.find(c => c.id === activeContext.chapterId);
-                chapter.name = name; chapter.bn = bn; chapter.icon = icon; chapter.keywords = keywords;
-            }, 'modalStatusLog', `Updated details for ${name}`);
-            
-            document.getElementById('modalChapterName').innerText = name;
-            lucide.createIcons();
-            btn.disabled = false;
+                if (success) {
+                    document.getElementById('modalChapterName').textContent = name;
+                    lucide.createIcons();
+                }
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         async function handleUpload(e) {
@@ -792,31 +1307,52 @@
 
                 if (currentAddMode === 'link') {
                     targetLink = document.getElementById('externalLink').value.trim();
-                    if (!targetLink.startsWith('http://') && !targetLink.startsWith('https://')) {
+                    if (!/^https?:\/\//i.test(targetLink)) {
                         targetLink = 'https://' + targetLink;
+                    }
+                    try {
+                        const parsed = new URL(targetLink);
+                        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+                            throw new Error('Only http:// or https:// links are allowed.');
+                        }
+                    } catch {
+                        throw new Error('Please enter a valid http:// or https:// URL.');
                     }
                     setLogMsg('modalStatusLog', "Registering external link...");
                 } else {
                     setLogMsg('modalStatusLog', "1/3 Reading file...");
                     const file = document.getElementById('fileUpload').files[0];
+                    if (!file) throw new Error('Please choose an HTML file to upload.');
+
                     let fileName = document.getElementById('fileName').value.trim();
-                    if(!fileName.endsWith('.html') && !fileName.endsWith('.htm')) fileName += '.html';
+                    if (!/\.html?$/i.test(fileName)) fileName += '.html';
                     targetLink = fileName;
 
                     const base64File = await new Promise((res, rej) => {
                         const reader = new FileReader();
-                        reader.onload = () => res(reader.result.split(',')[1]);
-                        reader.onerror = rej; reader.readAsDataURL(file);
+                        reader.onload = () => res(String(reader.result).split(',')[1] || '');
+                        reader.onerror = () => rej(new Error('Failed to read selected file.'));
+                        reader.readAsDataURL(file);
                     });
 
-                    setLogMsg('modalStatusLog', "2/3 Uploading to GitHub...");
-                    const existingFile = await apiFetch(fileName);
-                    await apiFetch(fileName, 'PUT', { message: `Upload ${fileName}`, content: base64File, sha: existingFile?.sha });
+                    if (storageMode === 'github') {
+                        setLogMsg('modalStatusLog', "2/3 Uploading to GitHub...");
+                        const existingFile = await githubApiFetch(fileName, 'GET', null, true);
+                        await githubApiFetch(fileName, 'PUT', {
+                            message: `Upload ${fileName}`,
+                            content: base64File,
+                            sha: existingFile?.sha,
+                        });
+                    } else {
+                        setLogMsg('modalStatusLog', "2/3 Uploading to server...");
+                        await localUploadSimulation(fileName, base64File);
+                    }
                 }
 
                 const success = await commitDatabaseMutation((liveDb) => {
-                    const chapter = liveDb[activeContext.subjectId].papers.find(p => p.id === activeContext.paperId).chapters.find(c => c.id === activeContext.chapterId);
-                    if (!chapter.simulations) chapter.simulations = [];
+                    const chapter = findActiveChapter(liveDb);
+                    if (!chapter) throw new Error("Chapter not found!");
+                    if (!Array.isArray(chapter.simulations)) chapter.simulations = [];
                     const existingIdx = chapter.simulations.findIndex(s => s.title === simTitle);
                     if (existingIdx >= 0) chapter.simulations[existingIdx].link = targetLink;
                     else chapter.simulations.push({ title: simTitle, link: targetLink });
@@ -828,69 +1364,102 @@
                     setAddMode(currentAddMode);
                     renderExistingSims();
                 }
-            } catch (err) { setLogMsg('modalStatusLog', `Error: ${err.message}`, 'error'); } 
-            finally { btn.disabled = false; }
+            } catch (err) {
+                setLogMsg('modalStatusLog', `Error: ${err.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         async function handleDelete(simIndex) {
-            if(!confirm("Are you sure you want to permanently delete this item?")) return;
+            const chapter = findActiveChapter();
+            const simTarget = chapter?.simulations?.[simIndex];
+            if (!simTarget) return;
+
+            const ok = await confirmAction(
+                'Delete Item?',
+                `Remove "${simTarget.title}" from this chapter?`,
+                'Delete'
+            );
+            if (!ok) return;
+
             const btnList = document.querySelectorAll('#existingSimsList button');
             btnList.forEach(b => b.disabled = true);
             
             try {
-                const simTarget = db[activeContext.subjectId].papers.find(p => p.id === activeContext.paperId).chapters.find(c => c.id === activeContext.chapterId).simulations[simIndex];
-                const isExternal = simTarget.link.startsWith('http://') || simTarget.link.startsWith('https://');
-                
-                if (!isExternal) {
-                    setLogMsg('modalStatusLog', "1/2 Deleting file from GitHub...");
-                    const targetFile = await apiFetch(simTarget.link);
-                    if(targetFile) await apiFetch(simTarget.link, 'DELETE', { message: `Delete ${simTarget.link}`, sha: targetFile.sha });
+                const isExternal = isExternalUrl(simTarget.link);
+                const isProtected = PROTECTED_FILES.has(String(simTarget.link).toLowerCase());
+
+                if (!isExternal && !isProtected) {
+                    if (storageMode === 'github') {
+                        setLogMsg('modalStatusLog', "1/2 Deleting file from GitHub...");
+                        const targetFile = await githubApiFetch(simTarget.link, 'GET', null, true);
+                        if (targetFile) {
+                            await githubApiFetch(simTarget.link, 'DELETE', { message: `Delete ${simTarget.link}`, sha: targetFile.sha });
+                        }
+                    } else {
+                        setLogMsg('modalStatusLog', "1/2 Deleting file from server...");
+                        await localDeleteSimulation(simTarget.link);
+                    }
                 } else {
-                    setLogMsg('modalStatusLog', "Removing external link from registry...");
+                    setLogMsg('modalStatusLog', "Removing entry from registry...");
                 }
 
                 await commitDatabaseMutation((liveDb) => {
-                    const chapterLive = liveDb[activeContext.subjectId].papers.find(p => p.id === activeContext.paperId).chapters.find(c => c.id === activeContext.chapterId);
+                    const chapterLive = findActiveChapter(liveDb);
+                    if (!chapterLive || !Array.isArray(chapterLive.simulations)) return;
                     chapterLive.simulations.splice(simIndex, 1);
-                    if(chapterLive.simulations.length === 0) chapterLive.status = "planned";
+                    if (chapterLive.simulations.length === 0) chapterLive.status = "planned";
                 }, 'modalStatusLog', `Removed ${simTarget.title}`);
 
                 renderExistingSims();
-            } catch (err) { setLogMsg('modalStatusLog', `Error: ${err.message}`, 'error'); } 
-            finally { btnList.forEach(b => b.disabled = false); }
-        }
-
-        /* === GITHUB API CONTROLLER === */
-        async function apiFetch(path, method = 'GET', body = null) {
-            const owner = document.getElementById('ghUser').value.trim();
-            const repo = document.getElementById('ghRepo').value.trim();
-            const token = document.getElementById('ghToken').value.trim();
-            
-            const options = { method, headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' } };
-            if (body) { options.headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(body); }
-            
-            const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}` + (method === 'GET' ? `?t=${Date.now()}` : '');
-            
-            const res = await fetch(url, options);
-            if (!res.ok && method !== 'GET') throw new Error(`GitHub API Error: ${res.statusText}`); 
-            return res.ok ? await res.json() : null; 
+            } catch (err) {
+                setLogMsg('modalStatusLog', `Error: ${err.message}`, 'error');
+            } finally {
+                btnList.forEach(b => b.disabled = false);
+            }
         }
 
         /* === SETTINGS & CONFIG === */
-        function saveConfig() {
-            localStorage.setItem('gh_owner', document.getElementById('ghUser').value.trim());
-            localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
-            localStorage.setItem('gh_pat', document.getElementById('ghToken').value.trim());
+        async function saveConfig() {
+            hideLog('settingsStatusLog');
+            if (pendingStorageMode === 'github') {
+                const owner = document.getElementById('ghUser').value.trim();
+                const repo = document.getElementById('ghRepo').value.trim();
+                const token = document.getElementById('ghToken').value.trim();
+                if (!owner || !repo || !token) {
+                    setLogMsg('settingsStatusLog', 'Enter Username, Repository Name, and Personal Access Token for GitHub Sync.', 'error');
+                    return;
+                }
+                localStorage.setItem('gh_owner', owner);
+                localStorage.setItem('gh_repo', repo);
+                localStorage.setItem('gh_pat', token);
+                localStorage.setItem('afeed_storage_mode', 'github');
+                storageMode = 'github';
+            } else {
+                localStorage.setItem('afeed_storage_mode', 'local');
+                storageMode = 'local';
+            }
+
+            updateStorageBadge();
             toggleModal('settingsModal');
-            fetchDatabase();
+            await fetchDatabase();
         }
 
         function clearConfig() {
-            localStorage.removeItem('gh_owner'); localStorage.removeItem('gh_repo'); localStorage.removeItem('gh_pat');
-            document.getElementById('ghUser').value = ''; document.getElementById('ghRepo').value = ''; document.getElementById('ghToken').value = '';
-            db = {}; document.getElementById('papers-container').innerHTML = ''; document.getElementById('subject-selector').innerHTML = '';
+            localStorage.removeItem('gh_owner');
+            localStorage.removeItem('gh_repo');
+            localStorage.removeItem('gh_pat');
+            localStorage.setItem('afeed_storage_mode', 'local');
+            document.getElementById('ghUser').value = '';
+            document.getElementById('ghRepo').value = '';
+            document.getElementById('ghToken').value = '';
+            storageMode = 'local';
+            selectStorageMode('local');
+            updateStorageBadge();
             toggleModal('settingsModal');
-            alert("Credentials cleared. Safe to close browser.");
+            showGlobalNotice('GitHub credentials cleared. Switched to Local Server mode.', 'info');
+            fetchDatabase();
         }
     </script>
 </body>

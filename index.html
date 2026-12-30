@@ -359,7 +359,7 @@
         <div class="flex flex-col items-center justify-center px-4">
             
             <div class="flex items-center justify-center gap-2 mb-6 hover-3d p-2 rounded-xl inline-flex" data-tilt="10" data-scale="1.05">
-                <span class="brand-text text-xl brand-gradient relative z-10">AFEED</span>
+                <span id="footer-afeed-trigger" class="brand-text text-xl brand-gradient relative z-10 select-none">AFEED</span>
                 <span class="text-slate-400 dark:text-slate-500 font-semibold relative z-10">| Operating System for Science</span>
             </div>
 
@@ -388,6 +388,13 @@
             </div>
 
             <p class="text-slate-500 dark:text-slate-600 text-sm">Organized systematically. Stored locally.</p>
+
+            <a id="footer-admin-portal-btn" href="admin_portal.html"
+               class="hidden mt-5 px-5 py-2 rounded-full border border-orange-200 dark:border-indigo-500/40 bg-orange-50 dark:bg-indigo-500/15 text-orange-600 dark:text-indigo-300 text-sm font-semibold hover:bg-orange-100 dark:hover:bg-indigo-500/25 transition-all duration-300 items-center gap-2 hover-3d relative z-10"
+               data-tilt="12" data-scale="1.05">
+                <i data-lucide="shield" class="w-4 h-4 relative z-10"></i>
+                <span class="relative z-10">Open Admin Portal</span>
+            </a>
         </div>
     </footer>
 
@@ -679,6 +686,9 @@
             navContainer.innerHTML = navHtml;
 
             renderRecentModule();
+            if (typeof window.updateFooterAdminButtonVisibility === 'function') {
+                window.updateFooterAdminButtonVisibility();
+            }
             lucide.createIcons();
             
             // Wait for DOM paint to complete before calculating geometry for tilt effects
@@ -846,6 +856,55 @@
                 if(window.lucide) lucide.createIcons();
             }
         };
+
+        // Hidden Admin Portal trigger: tap footer "AFEED" 7 times (only on More section)
+        (function initFooterAdminUnlock() {
+            const trigger = document.getElementById('footer-afeed-trigger');
+            const adminBtn = document.getElementById('footer-admin-portal-btn');
+            if (!trigger || !adminBtn) return;
+
+            let tapCount = 0;
+            let resetTimer = null;
+            let unlocked = false;
+
+            function isMoreSection() {
+                return String(currentSubject || '').toLowerCase() === 'more';
+            }
+
+            window.updateFooterAdminButtonVisibility = function() {
+                if (!isMoreSection()) {
+                    tapCount = 0;
+                    clearTimeout(resetTimer);
+                }
+                if (unlocked && isMoreSection()) {
+                    adminBtn.classList.remove('hidden');
+                    adminBtn.classList.add('inline-flex');
+                } else {
+                    adminBtn.classList.add('hidden');
+                    adminBtn.classList.remove('inline-flex');
+                }
+            };
+
+            trigger.addEventListener('click', () => {
+                if (!isMoreSection() || unlocked) return;
+
+                tapCount += 1;
+                clearTimeout(resetTimer);
+                resetTimer = setTimeout(() => {
+                    tapCount = 0;
+                }, 2500);
+
+                if (tapCount >= 7) {
+                    unlocked = true;
+                    tapCount = 0;
+                    clearTimeout(resetTimer);
+                    window.updateFooterAdminButtonVisibility();
+                    if (window.lucide) lucide.createIcons();
+                    if (typeof initGlobalHoverEngine === 'function') initGlobalHoverEngine();
+                    adminBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+        })();
     </script>
 </body>
 </html>
