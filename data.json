@@ -945,7 +945,17 @@
         "title": "Scrambled thoughts",
         "bn": "উল্টাপাল্টা চিন্তা",
         "themeColor": "rose",
-        "chapters": []
+        "chapters": [
+          {
+            "id": "ch_my9ie6tp",
+            "name": "Exam Intelligence Engine",
+            "bn": "",
+            "status": "planned",
+            "icon": "brain-circuit",
+            "keywords": [],
+            "simulations": []
+          }
+        ]
       }
     ]
   }
