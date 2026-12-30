@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam Intelligence Engine — Build & Operations Manual</title>
+<style>
+:root{--bg:#f3f6fb;--paper:#fff;--ink:#182238;--muted:#5d687c;--line:#dce3ed;--blue:#3458d4;--soft:#edf1ff;--green:#137b68;--amber:#94631a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.68 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.hero{padding:64px max(5vw,22px);background:linear-gradient(130deg,#111a30,#263d72 70%,#14554d);color:white}.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:.76rem;color:#bdccff;font-weight:750}.hero h1{font-size:clamp(2.2rem,5vw,4.1rem);line-height:1.05;max-width:950px;margin:16px 0}.hero p{max-width:850px;color:#e0e8ff;font-size:1.08rem}.stamp{margin-top:24px;color:#c7d4f3;font-size:.86rem}
+.layout{max-width:1280px;margin:auto;padding:28px 20px 70px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px}
+nav{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 8px 24px #16213b0a}nav b{display:block;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-size:.73rem;margin-bottom:8px}nav a{display:block;padding:5px 7px;border-radius:6px;text-decoration:none;color:#344159;font-size:.84rem}nav a:hover{background:var(--soft);color:var(--blue)}
+main{min-width:0}.sec{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,35px);margin-bottom:18px;box-shadow:0 8px 24px #16213b08}
+h2{font-size:1.55rem;line-height:1.25;margin:0 0 14px;letter-spacing:-.02em}h3{font-size:1.08rem;margin:23px 0 8px}p{margin:9px 0}li{margin:5px 0}.lead{font-size:1.05rem;color:#36445c}.muted,.small{color:var(--muted)}.small{font-size:.86rem}
+.call{padding:14px 16px;border-left:4px solid var(--blue);background:var(--soft);border-radius:0 9px 9px 0;margin:15px 0}.call.green{border-color:var(--green);background:#edf8f5}.call.amber{border-color:#bd8425;background:#fff7e8}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.tile{border:1px solid var(--line);border-radius:11px;padding:14px;background:#fcfdff}.tile b{display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:13px 0}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f3f6fb;color:#344159}tr:last-child td{border:0}
+a{color:#2d50bf}code{background:#eef1f6;padding:2px 5px;border-radius:4px;font-size:.9em}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111b2d;color:#e4edff;padding:16px;border-radius:10px;font-size:.86rem;line-height:1.55}pre code{background:none;padding:0}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;background:#edf1ff;color:#304db4;font-size:.72rem;font-weight:750}.tag.green{background:#e6f5f0;color:#116b5b}.tag.gold{background:#fff2d9;color:#875c15}
+.step{border-left:2px solid #ccd6eb;padding:0 0 5px 18px;margin:13px 0 13px 7px;position:relative}.step:before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:#4564d2}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:18px}
+@media(max-width:850px){.layout{display:block}nav{position:relative;top:auto;max-height:none;margin-bottom:18px}.grid{grid-template-columns:1fr}}
+@media print{body{background:#fff}.layout{display:block;padding:0}nav{display:none}.sec{box-shadow:none;border:0;border-bottom:1px solid #ddd;break-inside:avoid}.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>
+<header class="hero">
+<div class="eyebrow">Implementation handbook · Bangladesh · tablet-first</div>
+<h1>Exam Intelligence Engine</h1>
+<p>The practical manual for building the complete system: accounts, subscriptions, cost controls, tablet and cloud setup, PDF ingestion, knowledge database, question intelligence, AI-assisted annotation, prediction models, backtesting and deployment.</p>
+<div class="stamp">Version 1.0 · Prepared 30 December 2026 · First pilot: Biology for medical and dental admission</div>
+</header>
+<div class="layout"><nav><b>Manual contents</b>
+<a href="#start">Start here</a><a href="#architecture">System architecture</a><a href="#cost">Subscriptions & costs</a><a href="#budget">Budget scenarios</a><a href="#accounts">Account setup</a><a href="#tablet">Tablet environment</a><a href="#repo">Project repository</a><a href="#data">Data organisation</a><a href="#pdf">PDF & OCR pipeline</a><a href="#database">Database schema</a><a href="#mapping">Knowledge mapping</a><a href="#questions">Question intelligence</a><a href="#graph">Knowledge graph</a><a href="#ai">Gemini API integration</a><a href="#models">Prediction models</a><a href="#backtest">Backtesting</a><a href="#dashboard">Dashboard</a><a href="#security">Security & rights</a><a href="#testing">Quality assurance</a><a href="#timeline">Build schedule</a><a href="#checklist">Launch checklist</a><a href="#sources">Official references</a>
+</nav><main>
+<section class="sec" id="start"><h2>1. Start here: what you are building</h2>
+<p class="lead">A research and decision-support system that organises the full syllabus, links historical MCQs to precise textbook knowledge, detects question lineage and traps, analyses paper order, preserves teacher judgement and tests whether these signals improve future-year predictions.</p>
+<div class="call green"><b>Recommended starting budget: $0 in subscriptions.</b> Use free Colab, GitHub Free, Google Drive's included storage, local Python and the Gemini API free tier for a small, non-sensitive prototype. Upgrade only after measuring an actual bottleneck.</div>
+<p>This is not a project that requires training a foundation model. Most of the predictive value should come from clean data, careful mapping, duplicate detection, transparent statistical features and leakage-free evaluation. LLMs help with extraction and classification; they should not decide the final truth.</p>
+<h3>What the finished first version should do</h3><ol><li>Import Biology textbook PDFs and preserve page-level provenance.</li><li>Represent the complete syllabus as chapters, topics and knowledge units.</li><li>Import official medical and dental MCQs with exam metadata and original order.</li><li>Link each question to one or more knowledge units.</li><li>Detect exact, rephrased, conceptual and cross-examination recurrence.</li><li>Store question traps, distractor misconceptions and teacher annotations.</li><li>Run independent Model A, augmented Model B and separate mock Model C.</li><li>Backtest chronologically and report measured coverage and ranking metrics.</li></ol></section>
+
+<section class="sec" id="architecture"><h2>2. System architecture</h2>
+<div class="grid"><div class="tile"><b>Tablet: control and review station</b>Code editing, source review, manual verification, SQL inspection, Git operations and small tests.</div><div class="tile"><b>Google Colab: compute station</b>Batch OCR, extraction, embeddings, data analysis, training and backtesting.</div><div class="tile"><b>Google Drive: file store</b>Original PDFs, private datasets, processed exports and backups. Keep multiple versions.</div><div class="tile"><b>GitHub: code and change history</b>Python source, SQL schema, tests, configuration templates, documentation and issue tracking.</div></div>
+<div class="grid"><div class="tile"><b>SQLite / DuckDB</b>Start with SQLite for structured records and DuckDB for analytical queries over Parquet files.</div><div class="tile"><b>Gemini API</b>Optional assisted extraction, classification and mapping suggestions using strict JSON schemas.</div><div class="tile"><b>Scikit-learn / XGBoost</b>Interpretable baselines, ranking and probability calibration.</div><div class="tile"><b>Streamlit</b>Optional private-facing review and analysis dashboard.</div></div>
+<p>Do not start with a complex hosted database, multi-agent framework or custom-trained language model. First prove the ingestion-to-backtest loop on a small sample.</p></section>
+
+<section class="sec" id="cost"><h2>3. Subscriptions, plans and real costs</h2>
+<p>Prices and entitlements change by country, account, billing route and promotion. The figures below separate confirmed free tiers, published reference prices and costs that must be checked at checkout. All USD figures exclude possible taxes, card conversion fees and bank charges.</p>
+<table><tr><th>Service</th><th>Plan to start with</th><th>Cost / upgrade trigger</th></tr>
+<tr><td><b>Google Colab</b><br><a href="https://colab.research.google.com/">Open Colab</a></td><td><span class="tag green">Free</span> Standard hosted notebooks; free CPU and sometimes GPU/TPU.</td><td>$0 initially. Upgrade only if runtime, memory, accelerator availability or compute-unit limits repeatedly block work. Paid Colab and eligible Google AI plans offer compute-unit benefits; exact local offer appears in Colab checkout.</td></tr>
+<tr><td><b>Google AI Plus / Pro</b><br><a href="https://one.google.com/intl/ALL_bd/about/google-ai-plans/">Bangladesh plans</a></td><td><span class="tag green">Not required</span> Optional consumer subscription, not the same as API billing.</td><td>Bangladesh availability is confirmed. The official Bangladesh plan page displays features but the rendered page does not expose a reliable numeric local price here. Check the price shown in your own Google account before subscribing. Pro includes 5 TB storage and higher Gemini app access; Plus includes 400 GB storage. Neither is required to call the Gemini API.</td></tr>
+<tr><td><b>Gemini Developer API</b><br><a href="https://aistudio.google.com/">AI Studio</a> · <a href="https://aistudio.google.com/docs/pricing">Pricing</a></td><td><span class="tag green">Free tier</span> API key and limited model/rate access.</td><td>Usage-based, not a flat subscription. Paid tier raises limits and enables paid features. Current docs state a minimum $5 prepaid credit to upgrade to paid billing. Cost depends on model, input/output tokens, batch use and tools. Set budget alerts and caps before processing a corpus.</td></tr>
+<tr><td><b>Google Drive / Google One</b><br><a href="https://one.google.com/about/plans">Plans</a></td><td><span class="tag green">15 GB included</span> Per Google account.</td><td>Upgrade only when the source PDFs and backups exceed included space. A published global reference lists 100 GB at $1.99/month; local checkout may differ. AI Plus/Pro bundles have different storage allowances.</td></tr>
+<tr><td><b>GitHub</b><br><a href="https://github.com/pricing">Plans</a></td><td><span class="tag green">Free · $0</span> Unlimited public and private repositories.</td><td>No paid plan required for this project. Team plan is $4/user/month if collaboration controls become useful. Keep large PDFs and private question collections out of Git.</td></tr>
+<tr><td><b>Streamlit Community Cloud</b><br><a href="https://streamlit.io/cloud">Deploy</a></td><td><span class="tag green">Free</span> For prototypes and lightweight sharing.</td><td>$0 for eligible community apps. Use a proper secured backend and hosting later if usage, privacy or uptime requirements exceed the community service.</td></tr>
+<tr><td><b>Python, SQLite, DuckDB, NetworkX, scikit-learn</b></td><td><span class="tag green">Free / open source</span></td><td>$0 licence cost. Your cost is compute and your time.</td></tr>
+<tr><td><b>Termux / Ubuntu</b></td><td><span class="tag green">Free</span></td><td>$0. Optional tablet-side coding environment.</td></tr></table>
+<div class="call amber"><b>Important subscription distinction:</b> a Google AI consumer subscription (Gemini app benefits/storage/Colab benefits) is not an API usage wallet. Gemini API billing is separate. Buying AI Pro does not mean unlimited API calls, and paying for API calls does not automatically provide a premium Gemini app plan.</div>
+<h3>Do you need Google AI Pro?</h3><p>No, not to build the algorithm. Consider it only if you independently need its Gemini app limits, bundled storage or Colab compute benefits. Google's help pages list 200 Colab compute units for AI Pro in supported markets and say eligibility is age-restricted; check the exact terms in your account. AI Plus may also bundle a smaller Colab allowance in eligible markets. Do not purchase solely on the assumption that it is necessary for this project.</p>
+<h3>Gemini API pricing mechanics</h3><ul><li>Free tier: useful for small tests; quotas and model availability vary.</li><li>Paid tier: billed by model and token usage; there is no single universal monthly fee.</li><li>Batch API: some models offer lower-cost batch processing. Confirm current model-specific rates.</li><li>Free-tier content may be used to improve Google products under the applicable terms; paid-tier content is stated as not used for product improvement. Review terms before uploading sensitive or restricted material.</li></ul></section>
+
+<section class="sec" id="budget"><h2>4. Budget scenarios</h2>
+<table><tr><th>Stage</th><th>Monthly subscription budget</th><th>What you can accomplish</th></tr>
+<tr><td><b>Prototype</b></td><td><span class="tag green">$0</span></td><td>Build schema, ingest sample PDFs, manually verify MCQs, create baseline features and run small backtests with free tools.</td></tr>
+<tr><td><b>Regular pilot</b></td><td><b>$0 fixed + metered API if needed</b></td><td>Process larger batches; buy API credits only after measuring token consumption. Storage upgrade optional.</td></tr>
+<tr><td><b>Heavy processing month</b></td><td><b>Variable</b></td><td>Temporarily buy Colab compute or eligible AI plan if free runtime limits block OCR/embeddings. Keep the upgrade for the processing month, then reassess.</td></tr>
+<tr><td><b>Public production system</b></td><td><b>Quote after requirements</b></td><td>May need managed database, authentication, backups, monitoring, secure hosting and paid inference. This is a different cost profile from a personal experiment.</td></tr></table>
+<p><b>Budget control procedure:</b> start at $0; record a baseline; estimate documents × average tokens × model price; set a hard monthly API budget; process a 20–50 question sample; inspect output quality; only then expand. Never run a full corpus through an LLM before a small cost-and-quality test.</p>
+</section>
+
+<section class="sec" id="accounts"><h2>5. Account setup: exact order</h2>
+<div class="step"><b>1. Google account</b><p>Use one dedicated project Google account if possible. Enable recovery email/phone and two-step verification. Create a Drive folder named <code>Exam_Intelligence_Engine</code>.</p></div>
+<div class="step"><b>2. GitHub account</b><p>Create a private repository called <code>exam-intelligence-engine</code>. Free is sufficient. Add a README, Python .gitignore and licence only for code you own.</p></div>
+<div class="step"><b>3. Google Colab</b><p>Open Colab, create a notebook named <code>00_environment_check.ipynb</code>, save it to the project Drive folder and test a CPU runtime. GPU is optional.</p></div>
+<div class="step"><b>4. Google AI Studio</b><p>Create an API key only when the extraction module is ready. Store it as a Colab secret or environment variable, never in a notebook cell or GitHub.</p></div>
+<div class="step"><b>5. Optional subscription decision</b><p>Do not subscribe yet. Record the actual blocker first: storage, Colab compute, API quota or model access. Buy only the matching service.</p></div></section>
+
+<section class="sec" id="tablet"><h2>6. Set up the tablet</h2>
+<p>Use the tablet as the control station and use Colab for compute. The tablet does not need to run large OCR or embedding jobs locally.</p>
+<h3>Option A: Browser-first (simplest)</h3><ol><li>Open Colab in Samsung Internet or Chrome.</li><li>Enable desktop-site mode if notebook controls are cramped.</li><li>Use a Bluetooth keyboard and mouse/trackpad if available.</li><li>Save notebooks in Drive and code in GitHub.</li></ol>
+<h3>Option B: Termux + Ubuntu</h3><p>Install Termux from its official source, then set up Ubuntu with a supported Termux installation method. Use this for Git, text editing, small Python scripts and SQLite. Do not attempt to install desktop-scale GPU stacks on the tablet.</p>
+<pre><code># Inside Termux
+pkg update && pkg upgrade
+pkg install git python openssh nano
+
+# Check versions
+python --version
+git --version
+
+# Create a local workspace
+mkdir -p ~/projects
+cd ~/projects</code></pre>
+<p>For heavier packages, use Colab rather than fighting Android binary compatibility. Keep the local environment small and reproducible.</p>
+<h3>Tablet workflow</h3><ul><li>Code and inspect small records on tablet.</li><li>Push changes to GitHub.</li><li>Open the project notebook in Colab and pull the latest code.</li><li>Run a bounded processing job.</li><li>Save outputs to Drive and commit only code/configuration changes.</li></ul></section>
+
+<section class="sec" id="repo"><h2>7. Create the repository and project layout</h2>
+<p>Create this structure before writing the actual pipeline. Keep raw source documents separate from generated outputs.</p>
+<pre><code>exam-intelligence-engine/
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── .env.example
+├── configs/
+│   ├── project.yaml
+│   └── scoring_v0.yaml
+├── database/
+│   ├── schema.sql
+│   └── migrations/
+├── data/                  # local only; gitignored
+│   ├── raw/
+│   ├── extracted/
+│   ├── normalized/
+│   ├── verified/
+│   └── exports/
+├── src/
+│   ├── ingestion/
+│   ├── ocr/
+│   ├── knowledge/
+│   ├── questions/
+│   ├── lineage/
+│   ├── traps/
+│   ├── sequence/
+│   ├── teacher_review/
+│   ├── features/
+│   ├── models/
+│   ├── evaluation/
+│   └── dashboard/
+├── notebooks/
+│   ├── 00_environment_check.ipynb
+│   ├── 01_pdf_extraction.ipynb
+│   ├── 02_question_mapping.ipynb
+│   └── 03_backtest.ipynb
+└── tests/</code></pre>
+<h3>Initial requirements.txt</h3>
+<pre><code>pymupdf
+pdfplumber
+pandas
+pyarrow
+duckdb
+sqlalchemy
+pydantic
+rapidfuzz
+scikit-learn
+networkx
+matplotlib
+pytest
+python-dotenv
+google-genai
+streamlit</code></pre>
+<p>Install only what the current module needs. Pin tested versions later in a lock file. OCR engines such as Tesseract or PaddleOCR may need separate system dependencies in the cloud runtime.</p>
+<h3>.gitignore essentials</h3>
+<pre><code>data/
+.env
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.DS_Store</code></pre></section>
+
+<section class="sec" id="data"><h2>8. Data collection and organisation</h2>
+<p>Start with one complete Biology subject and a small but representative set of official medical/dental papers. Expand to other university exams only after the ingestion and provenance model works.</p>
+<table><tr><th>Collection</th><th>Required metadata</th></tr><tr><td>Textbooks</td><td>Board, edition, publication year, subject, volume, chapter, PDF hash and source rights.</td></tr><tr><td>Official exams</td><td>Institution, exam family, year, session, paper, official/verified status, source file and original order.</td></tr><tr><td>Question banks</td><td>Publisher, edition, page, attribution text, original question reference and verification status.</td></tr><tr><td>Mock exams</td><td>Coaching/source, mock date, series, paper version and setter if known.</td></tr><tr><td>Teacher annotations</td><td>Reviewer ID, knowledge unit, rating, confidence, rationale, date and version.</td></tr></table>
+<h3>Folder naming convention</h3>
+<pre><code>data/raw/textbooks/biology/nctb_edition_year/
+data/raw/exams/medical/2024/session_01/
+data/raw/exams/dental/2023/session_01/
+data/raw/exams/university/du/2024/
+data/raw/question_banks/publisher_edition/
+data/raw/mock_tests/provider_series/
+data/verified/</code></pre>
+<p>Never overwrite the original. Give each file a checksum (SHA-256), source ID and import date. Store OCR output as a derived artefact so you can regenerate it.</p></section>
+
+<section class="sec" id="pdf"><h2>9. PDF extraction and OCR pipeline</h2>
+<p>First determine whether each PDF contains selectable text or scanned page images. Text PDFs should be parsed directly; only scanned pages need OCR. OCR is not automatically more accurate than embedded text.</p>
+<h3>Processing sequence</h3><ol><li>Register file and calculate checksum.</li><li>Extract metadata and page count.</li><li>Try text extraction page by page.</li><li>Measure text density and flag image-only or suspicious pages.</li><li>Run OCR only on flagged pages.</li><li>Preserve page coordinates where possible for review.</li><li>Normalise whitespace and Unicode without destroying original text.</li><li>Flag low-confidence text, Bengali/English mix, tables, equations and diagrams for manual checking.</li></ol>
+<h3>Small Colab extraction test</h3>
+<pre><code>!pip -q install pymupdf
+
+import fitz
+from pathlib import Path
+
+pdf_path = "/content/sample_biology.pdf"
+doc = fitz.open(pdf_path)
+
+pages = []
+for page_no, page in enumerate(doc, start=1):
+    text = page.get_text("text")
+    pages.append({
+        "page": page_no,
+        "text": text,
+        "chars": len(text.strip())
+    })
+
+for row in pages[:3]:
+    print(row["page"], row["chars"], row["text"][:500])</code></pre>
+<p>This is a diagnostic, not the complete production extractor. A scanned page may return almost no text. Do not quietly treat an empty extraction as an empty textbook page.</p>
+<h3>OCR recommendation</h3><ul><li>Start with Tesseract for a simple baseline and language-pack availability check.</li><li>Benchmark PaddleOCR or another OCR service on representative Bengali/English mixed pages if Tesseract is weak.</li><li>Use Gemini vision only for difficult pages or structured interpretation, not as the sole OCR archive.</li><li>Manually verify all answer-critical MCQ text and key textbook lines.</li></ul></section>
+
+<section class="sec" id="database"><h2>10. Database design</h2>
+<p>Use SQLite first. It is simple, portable and enough for a single-user pilot. Use Parquet files plus DuckDB for large analytical tables. Move to PostgreSQL only when multiple users or concurrent services make it necessary.</p>
+<h3>Core entities</h3>
+<table><tr><th>Table</th><th>Key fields</th><th>Purpose</th></tr><tr><td><code>sources</code></td><td>source_id, source_type, title, publisher, year, checksum, rights_status</td><td>Source registry and provenance.</td></tr><tr><td><code>documents</code></td><td>document_id, source_id, path, edition, pages, import_time</td><td>Imported files.</td></tr><tr><td><code>knowledge_units</code></td><td>unit_id, chapter, topic, text, page, unit_type</td><td>Atomic examinable knowledge units.</td></tr><tr><td><code>knowledge_edges</code></td><td>from_unit, to_unit, relation_type, confidence</td><td>Cross-topic relationships.</td></tr><tr><td><code>exams</code></td><td>exam_id, institution, exam_family, year, session, official_status</td><td>Distinct exam events.</td></tr><tr><td><code>questions</code></td><td>question_id, exam_id, source_id, position, stem, answer, question_type</td><td>Question records and order.</td></tr><tr><td><code>question_options</code></td><td>question_id, option_label, option_text, is_correct</td><td>MCQ options.</td></tr><tr><td><code>question_unit_links</code></td><td>question_id, unit_id, link_type, confidence, reviewer</td><td>Question-to-knowledge mapping.</td></tr><tr><td><code>question_relations</code></td><td>question_a, question_b, relation_type, confidence</td><td>Exact/rephrased/conceptual lineage.</td></tr><tr><td><code>trap_annotations</code></td><td>question_id, trap_type, misconception, evidence</td><td>Trap and distractor analysis.</td></tr><tr><td><code>teacher_annotations</code></td><td>reviewer_id, unit_id, rating, confidence, rationale, created_at</td><td>Preserve independent expert judgement.</td></tr><tr><td><code>predictions</code></td><td>model_version, target_year, unit_id, score, rank, explanation</td><td>Immutable predictions.</td></tr><tr><td><code>backtest_results</code></td><td>run_id, model_version, target_year, metric, value</td><td>Evaluation history.</td></tr></table>
+<div class="call green"><b>Crucial modelling rule:</b> one knowledge unit can support many questions, and one question can test multiple knowledge units. Use a many-to-many link table. Do not force every question into one chapter if it genuinely spans topics.</div></section>
+
+<section class="sec" id="mapping"><h2>11. Build the textbook knowledge universe</h2>
+<p>Represent the syllabus hierarchically: Subject → Chapter → Topic → Subtopic → Section → Knowledge unit. A knowledge unit should be a meaningful fact, definition, process step, exception, comparison, structure/function or diagram label, not an arbitrary sentence fragment.</p>
+<h3>Each unit should store</h3><ul><li>Stable unit ID and parent topic IDs.</li><li>Original extracted text and cleaned text.</li><li>Book edition, page, paragraph/table/figure location.</li><li>Unit type and key terms.</li><li>Human importance annotations stored separately from model scores.</li><li>Prerequisites, related concepts, contrasts and causal links.</li><li>Extraction confidence and verification status.</li></ul>
+<p>Keep the entire syllabus. The system ranks units for prioritisation but never deletes low-ranked content. Background material may be less likely to be tested, but the engine must not turn a probability ranking into a false guarantee.</p>
+<h3>Human-in-the-loop review</h3><ol><li>Generate candidate segmentation automatically.</li><li>Show source page and extracted unit side by side.</li><li>Reviewer accepts, edits, splits, merges or rejects.</li><li>Store who changed what and when.</li><li>Freeze a dataset version before each backtest.</li></ol></section>
+
+<section class="sec" id="questions"><h2>12. Question intelligence, lineage and traps</h2>
+<h3>Question record</h3><p>Store stem, options, correct answer, explanation, institution, exam family, year, session, paper ID, original position, source page, question type, difficulty estimate, mapped knowledge units and verification state.</p>
+<h3>Four distinct recurrence relations</h3><ol><li><b>Exact:</b> same question with essentially identical content.</li><li><b>Rephrased:</b> same question/answer task with changed wording.</li><li><b>Conceptual:</b> different question testing the same knowledge unit or concept.</li><li><b>Cross-topic:</b> a concept is tested through a connected topic or another chapter.</li></ol>
+<p>Use normalised text hashes and fuzzy matching to propose exact/rephrased candidates. Use embeddings plus human review for conceptual matches. Similarity is a candidate-generation tool, not proof.</p>
+<h3>Question-trap taxonomy</h3><ul><li>Terminology and structural confusion.</li><li>Function/location mismatch.</li><li>Numerical or classification confusion.</li><li>Exception to a general rule.</li><li>Sequence/order reversal.</li><li>Comparative distinction.</li><li>Negative wording (NOT/EXCEPT).</li><li>Context switch or application.</li><li>Distractor based on a common misconception.</li></ul>
+<p>Link each trap to the relevant unit, wrong option, misconception, historical examples and reviewer confidence. Keep question-construction traps distinct from student-misconception traps.</p>
+<h3>Source lineage rule</h3><div class="call amber">One official question copied into six guidebooks is one official exam occurrence plus six reproductions. It is not seven independent exam events. Track original appearance, copied sources and verification separately.</div></section>
+
+<section class="sec" id="graph"><h2>13. Cross-chapter and cross-examination graph</h2>
+<p>Use NetworkX initially. Nodes represent knowledge units and questions; edges represent typed, confidence-scored relationships.</p>
+<p>Knowledge edges: <code>depends_on</code>, <code>related_to</code>, <code>causes</code>, <code>part_of</code>, <code>contrasts_with</code>, <code>same_process</code>.</p>
+<p>Question edges: <code>exact_duplicate</code>, <code>rephrased</code>, <code>same_concept</code>, <code>same_trap</code>, <code>cross_institution_occurrence</code>.</p>
+<p>Cross-university papers can enrich concept mapping and show broader examination interest. They must retain their institution and exam family. They are not automatically equivalent evidence for medical admission forecasting.</p>
+<h3>Recommended graph workflow</h3><ol><li>Build nodes from verified knowledge units and questions.</li><li>Create high-confidence deterministic edges first (same source ID, same hash, explicit mapping).</li><li>Generate fuzzy/embedding candidate edges.</li><li>Review uncertain links manually.</li><li>Export graph snapshots with version IDs.</li><li>Test whether graph features improve held-out-year results.</li></ol></section>
+
+<section class="sec" id="ai"><h2>14. Gemini API: safe, economical integration</h2>
+<p>Use an LLM for bounded tasks: classify a question type, suggest relevant textbook units, label a possible trap, or turn extracted content into a schema-compliant draft. The LLM must not invent source locations or silently decide the answer key.</p>
+<h3>Setup</h3><ol><li>Open AI Studio and create an API key.</li><li>Store it in Colab Secrets as <code>GEMINI_API_KEY</code>.</li><li>Install <code>google-genai</code>.</li><li>Start with a small sample and a low-cost model available to your account.</li><li>Use structured JSON output and validate with Pydantic.</li><li>Log model name, prompt version, input hash, output, token usage and review result.</li></ol>
+<pre><code>!pip -q install -U google-genai pydantic
+
+from google import genai
+from google.colab import userdata
+
+api_key = userdata.get("GEMINI_API_KEY")
+client = genai.Client(api_key=api_key)
+
+# Use a currently available model ID from AI Studio.
+# Do not hard-code a model name from an old tutorial.
+response = client.models.generate_content(
+    model="YOUR_AVAILABLE_MODEL_ID",
+    contents="Classify this sample MCQ. Return only the requested fields."
+)
+print(response.text)</code></pre>
+<h3>Prompt output contract</h3>
+<pre><code>{
+  "question_type": "exception",
+  "candidate_unit_ids": ["BIO-CH03-U0012"],
+  "trap_types": ["terminology_confusion"],
+  "reason": "Brief evidence-based explanation",
+  "confidence": 0.72,
+  "needs_human_review": true
+}</code></pre>
+<p>The sample is illustrative. In the real pipeline, provide the permitted source snippets and unit IDs, require the model to choose only among supplied IDs, and reject unknown IDs. Confidence emitted by a language model is not a calibrated probability.</p>
+<h3>Cost and privacy controls</h3><ul><li>Cache results by source text hash and prompt version so unchanged content is not reprocessed.</li><li>Batch requests where supported and cost-effective.</li><li>Use deterministic code for hashes, counts, joins and scoring; reserve LLM calls for semantic tasks.</li><li>Measure token consumption on a representative batch before estimating full-corpus cost.</li><li>Do not send copyrighted or confidential source collections to an API unless you have the necessary rights and have reviewed the service terms.</li><li>Never place API keys in public notebooks, HTML files or Git commits.</li></ul></section>
+
+<section class="sec" id="models"><h2>15. Prediction models A, B and C</h2>
+<div class="grid"><div class="tile"><span class="tag green">MODEL A</span><b>Independent model</b>Textbook knowledge + target medical/dental official history + separately held teacher annotations. No guidebook or question-bank prediction layer.</div><div class="tile"><span class="tag">MODEL B</span><b>Augmented model</b>Model A plus question banks, master books, guides and auxiliary materials with provenance, duplication and source-reliability controls.</div><div class="tile"><span class="tag gold">MODEL C</span><b>Mock-paper model</b>Trained and evaluated separately on mock tests to understand coaching/mock-setter patterns. Do not merge its score into official-exam prediction without evidence.</div></div>
+<h3>Baseline before sophisticated ML</h3><ol><li>Uniform/random baseline within the eligible syllabus.</li><li>Chapter-frequency baseline.</li><li>Official recurrence baseline.</li><li>Simple weighted score.</li><li>Only then compare Logistic Regression, Random Forest or Gradient Boosting / XGBoost.</li></ol>
+<h3>Initial feature families</h3><ul><li>Independent official recurrence and recency.</li><li>Chapter/topic coverage and syllabus prominence.</li><li>Cross-topic connectivity.</li><li>Question type and trap compatibility.</li><li>Source family reliability and verified lineage.</li><li>Teacher annotations, retaining individual disagreement.</li><li>Paper-sequence features, if they show repeatable signal.</li></ul>
+<p>Do not treat an intuitive weighted formula as scientifically validated. Tune weights only within past training data. Use feature ablation to determine whether each new layer adds value.</p></section>
+
+<section class="sec" id="backtest"><h2>16. Leakage-free backtesting protocol</h2>
+<p>Use chronological year-based splits. Never randomly split individual questions from the same paper into training and test sets.</p>
+<pre><code>For each target year Y:
+  1. Freeze all source data available before Y.
+  2. Exclude target-year papers and later reproductions.
+  3. Fit transformations, mappings and model parameters on past data only.
+  4. Generate and save predictions for Y.
+  5. Compare against the actual Y examination.
+  6. Record metrics, model version and data cutoff.
+  7. Move the cutoff forward and repeat.</code></pre>
+<h3>Leakage traps to explicitly prevent</h3><ul><li>Question banks published after the target exam that reproduce its questions.</li><li>Teacher predictions written after seeing the paper.</li><li>Embeddings, thresholds or feature weights tuned using held-out years.</li><li>Duplicate questions split across train and test.</li><li>Textbook editions or syllabus revisions unavailable at the historical cutoff.</li><li>Post-exam answer keys used as though known before the exam.</li></ul>
+<h3>Metrics</h3><table><tr><th>Metric</th><th>Interpretation</th></tr><tr><td>Marks-weighted exam coverage</td><td>Share of actual marks supported by the selected knowledge units, with a predeclared mapping rule.</td></tr><tr><td>Precision@K</td><td>Share of top K predicted units that were tested.</td></tr><tr><td>Recall@K</td><td>Share of tested units recovered within top K.</td></tr><tr><td>NDCG@K</td><td>Whether more relevant units are ranked higher.</td></tr><tr><td>Brier score / calibration</td><td>Whether probability estimates match observed frequencies.</td></tr><tr><td>Baseline lift</td><td>Improvement over simple chapter-frequency or recurrence baselines.</td></tr></table>
+<p>Predefine how a question maps to a knowledge unit and how partial coverage is scored before viewing results. A single question may map to multiple units; do not count it as fully covered just because one loosely related sentence was selected.</p>
+<h3>Required ablation tests</h3><ul><li>With vs without cross-university data.</li><li>With vs without question banks.</li><li>With vs without teacher judgement.</li><li>With vs without question traps.</li><li>With vs without paper-order features.</li><li>Official-only vs augmented vs mock-only tracks.</li></ul>
+<div class="call amber"><b>Small-sample warning:</b> annual exam papers are few independent time points even if each paper contains many MCQs. Report year-by-year results and uncertainty; do not advertise a high hit rate from one favourable year.</div></section>
+
+<section class="sec" id="dashboard"><h2>17. Review dashboard and deployment</h2>
+<p>Build a simple Streamlit dashboard after the database and pipeline work. It should help a human verify data, not hide uncertainty behind colourful scores.</p>
+<h3>Minimum screens</h3><ul><li>Source registry and extraction status.</li><li>Textbook browser with page references and knowledge units.</li><li>MCQ review screen with options, answer, source and mapping candidates.</li><li>Question lineage and recurrence browser.</li><li>Trap annotation interface.</li><li>Teacher annotation and disagreement view.</li><li>Model comparison and backtest report.</li><li>Ranked revision list with reasons and uncertainty.</li></ul>
+<p>For an early demo, deploy to Streamlit Community Cloud from GitHub. Do not store a private question database in a public repository or assume a demo host is a secure production database. For private use, keep the app access-controlled and the data in a suitable private store.</p></section>
+
+<section class="sec" id="security"><h2>18. Security, copyright and responsible use</h2><ul><li>Keep API keys in Colab Secrets or environment variables. Rotate any key accidentally exposed.</li><li>Use private repositories for project code until you have decided what can be public.</li><li>Do not commit raw PDFs, copyrighted question-bank scans, answer keys or student personal data.</li><li>Check the licence and permission for each textbook, question paper, guide and mock source.</li><li>Maintain source citations internally so each extracted question and knowledge unit can be traced.</li><li>Do not publish a dataset that reproduces a commercial book or a restricted examination collection without permission.</li><li>Present outputs as revision prioritisation, not leaked questions or guaranteed predictions.</li><li>Keep a human review process for answer keys, ambiguous mappings and low-confidence OCR.</li></ul></section>
+
+<section class="sec" id="testing"><h2>19. Quality assurance gates</h2>
+<table><tr><th>Gate</th><th>Pass condition</th></tr><tr><td>PDF extraction</td><td>Sample pages match source; scanned pages are detected, not silently empty.</td></tr><tr><td>Knowledge segmentation</td><td>Reviewers can trace every unit to a source page; no large unreviewed segmentation errors.</td></tr><tr><td>MCQ extraction</td><td>Question stem, all options, answer and order verified on the sample.</td></tr><tr><td>Source provenance</td><td>Every record has source family and verification status.</td></tr><tr><td>Question lineage</td><td>Copied sources do not inflate independent exam counts.</td></tr><tr><td>Mapping</td><td>Question-to-unit links are reviewed and confidence is retained.</td></tr><tr><td>Backtesting</td><td>Temporal cutoff and leakage checks are reproducible.</td></tr><tr><td>Model claims</td><td>All claims report years, K, metric definition, baseline and uncertainty.</td></tr></table>
+</section>
+
+<section class="sec" id="timeline"><h2>20. Suggested build schedule</h2>
+<p>This is a staged estimate for a solo learner working part-time. Actual duration depends mainly on PDF quality, source volume and how much manual verification is needed.</p>
+<div class="step"><b>Week 1: Foundation</b><p>Accounts, repository, Colab, folder layout, database schema and one clean sample textbook PDF.</p></div>
+<div class="step"><b>Week 2: Textbook pipeline</b><p>Text extraction, OCR fallback, page provenance, chapter segmentation and human review screen/spreadsheet.</p></div>
+<div class="step"><b>Week 3: Question archive</b><p>Import a small set of official medical/dental papers, preserve order, extract MCQs and verify answers.</p></div>
+<div class="step"><b>Week 4: Mapping and lineage</b><p>Link MCQs to knowledge units, implement exact/fuzzy duplicate candidates and record cross-institution lineage.</p></div>
+<div class="step"><b>Weeks 5–6: Intelligence layers</b><p>Add trap taxonomy, teacher annotation workflow, graph links and sequence features.</p></div>
+<div class="step"><b>Weeks 7–8: Baselines and backtest</b><p>Implement A/B/C data boundaries, simple baselines, rolling-year evaluation and ablation tests.</p></div>
+<div class="step"><b>After evidence exists: Dashboard and expansion</b><p>Build the student interface, then expand source coverage and subjects only after the pilot is reproducible.</p></div>
+</section>
+
+<section class="sec" id="checklist"><h2>21. Launch checklist</h2>
+<ul><li>☐ Dedicated project Drive folder and recovery settings configured.</li><li>☐ GitHub private repository created with .gitignore.</li><li>☐ Colab notebook runs a basic Python and package check.</li><li>☐ No paid subscription purchased without a measured reason.</li><li>☐ One representative textbook PDF extracted and verified.</li><li>☐ One official exam paper digitised with original question order.</li><li>☐ Database stores sources, documents, exams, questions and knowledge units.</li><li>☐ Every record retains provenance and verification status.</li><li>☐ Question-to-unit mapping can be reviewed and corrected.</li><li>☐ Duplicate lineage prevents copied books inflating frequency.</li><li>☐ Model A, B and C have strict separate source boundaries.</li><li>☐ Chronological backtesting excludes future information.</li><li>☐ Baselines and ablations are reported.</li><li>☐ API keys and copyrighted documents are not public.</li></ul>
+<div class="call green"><b>First practical milestone:</b> do not attempt the whole Biology syllabus immediately. Complete one chapter end-to-end: PDF → extracted text → verified knowledge units → official MCQ import → mapping → recurrence features → a tiny historical test. Once that loop works, scale the pipeline.</div></section>
+
+<section class="sec" id="sources"><h2>22. Official references and pricing verification</h2>
+<p>Check these pages before creating accounts, changing plans or enabling paid billing. Product limits and prices can change; the account's own checkout page is the final authority for regional billing.</p>
+<ul>
+<li><a href="https://research.google.com/colaboratory/faq.html">Google Colab FAQ</a> — free resources, runtime limits and usage restrictions.</li>
+<li><a href="https://colab.research.google.com/">Google Colab</a> — notebooks and paid product entry point.</li>
+<li><a href="https://one.google.com/intl/ALL_bd/about/google-ai-plans/">Google AI plans in Bangladesh</a> — local availability and plan features.</li>
+<li><a href="https://support.google.com/accounts/answer/16882689">Google AI Plus Colab benefits</a> — eligible compute-unit allowance and age/region terms.</li>
+<li><a href="https://support.google.com/accounts/answer/14534406">Google AI Pro Colab benefits</a> — eligible compute-unit allowance and terms.</li>
+<li><a href="https://aistudio.google.com/docs/pricing">Gemini Developer API pricing</a> — free/paid tiers and model-specific token pricing.</li>
+<li><a href="https://ai.google.dev/gemini-api/docs/get-started">Gemini API getting started</a> — key creation and billing setup.</li>
+<li><a href="https://one.google.com/about/plans">Google One storage plans</a> — storage options and displayed pricing.</li>
+<li><a href="https://github.com/pricing">GitHub pricing</a> — Free and paid plan features.</li>
+<li><a href="https://docs.streamlit.io/deploy/streamlit-community-cloud">Streamlit Community Cloud</a> — free app deployment and GitHub workflow.</li>
+<li><a href="https://git-scm.com/book/en/v2">Pro Git book</a> — free Git learning resource.</li>
+</ul>
+<p class="small">Pricing note: This manual intentionally does not invent a Bangladesh-specific Google AI Plus/Pro price where the official regional page did not expose a numeric amount in the retrieved view. Open the official plan page while signed into the account that will pay and record the exact displayed amount, currency, tax and renewal date.</p></section>
+<footer>Exam Intelligence Engine · Build & Operations Manual · v1.0 · 30 December 2026</footer>
+</main></div></body></html>
