@@ -950,10 +950,15 @@
             "id": "ch_my9ie6tp",
             "name": "Exam Intelligence Engine",
             "bn": "",
-            "status": "planned",
+            "status": "available",
             "icon": "brain-circuit",
             "keywords": [],
-            "simulations": []
+            "simulations": [
+              {
+                "title": "Concept",
+                "link": "Exam_Intelligence_Engine_Complete_Blueprint.html"
+              }
+            ]
           }
         ]
       }
